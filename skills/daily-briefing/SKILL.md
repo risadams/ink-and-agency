@@ -261,7 +261,7 @@ A plain-bullet schedule table does NOT satisfy #1 — the gantt is required in a
 1. Compute Pittsburgh date: `YYYY`, `MM`, `YYYY-MM-DD`.
 2. Create folders if missing — single command: `mkdir -p "{{vault_root}}/📅/YYYY/MM"` (forward slashes work in bash on Windows; the 📅 emoji is preserved).
 3. Target file: `{{vault_root}}/📅/YYYY/MM/YYYY-MM-DDD.md` — the `D` prefix goes on the **day component only**, not the year/month and not the folder names. Example for May 5, 2026: `2026/05/2026-05-D05.md`.
-4. **Do not overwrite an existing file silently.** If it exists, `Read` it first and ask the user via `AskUserQuestion` whether to overwrite, append a new section (e.g., `## Afternoon update — HH:MM`), or skip the save.
+4. **Do not overwrite an existing file silently.** If it exists, `Read` it first and ask the user via `AskUserQuestion` whether to overwrite, append a new section (e.g., `## Afternoon update — HH:MM`), or skip the save. **Exception:** when `good-morning` is the caller, overwrite in place without asking — invoking `/good-morning` is the user's consent.
 5. Use `Write` with the full report content (frontmatter + body per template).
 6. Print the saved path back to the user as a clickable markdown link.
 
@@ -343,7 +343,7 @@ Present the returned proposal table to the user, then ask via `AskUserQuestion` 
 
 - **Read-only for Outlook.** Never mark emails read, flag, move, or delete during briefing.
 - **Vault writes are scoped.** Only write to `{{vault_root}}\📅\` — never modify other vault folders.
-- **Never overwrite an existing daily note silently.** Always confirm with the user first.
+- **Never overwrite an existing daily note silently.** Always confirm with the user first — unless `good-morning` is the caller, which overwrites in place by design.
 - **Weekly and monthly notes: auto-managed region only.** Regenerate the content between the `<!-- begin:auto-managed by daily-briefing skill -->` and `<!-- end:auto-managed -->` markers. Preserve everything outside those markers verbatim. If markers are missing on an existing weekly or monthly note (legacy hand-edited format), prompt before overwriting — there may be user-authored content to migrate.
 - **Checkboxes for action items.** All open action items use `- [ ]` so the global `TODO.md` Dataview query (which scans `📅/`) picks them up automatically.
 - **Wikilinks only when targets exist.** Verify the note exists before writing `[[Name]]` — broken links pollute the graph.
