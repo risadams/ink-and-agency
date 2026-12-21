@@ -2,10 +2,10 @@
 name: branch-rebase
 category: developer-experience
 description: >
-  Safely rebase the current branch onto its upstream target, auto-resolving trivial
-  conflicts and prompting for complex ones. Use when the user says "rebase", "rebase onto
-  main", "update my branch", "sync with baseline", "catch up with main", or invokes /branch-
-  rebase.
+  Rebase the current branch onto its upstream target, auto-resolving trivial conflicts.
+  Use when the user says "rebase", "rebase onto main", "update my branch", "sync with
+  baseline", "catch up with main", or invokes /branch-rebase. Complex conflicts go to the
+  user or to branch-resolve-conflicts.
 codex-short-description: "Safely rebase the current branch onto its upstream target, auto-resolving trivial conflicts"
 related-skills:
   - branch-resolve-conflicts

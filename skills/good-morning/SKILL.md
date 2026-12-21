@@ -2,9 +2,9 @@
 name: good-morning
 category: scrum-sprint
 description: >
-  Morning kickoff wrapper running sprint-snapshot, daily-standup-prep, and daily-briefing in
-  order; idempotent on same-day re-runs. Use when the user says "good morning", "morning
-  routine", "kick off my day", "start my day", or invokes /good-morning.
+  Morning kickoff: sprint snapshot, standup prep, and daily briefing in order. Use when
+  the user says "good morning", "morning routine", "kick off my day", "start my day", or
+  invokes /good-morning. Idempotent on same-day re-runs.
 codex-short-description: "Morning kickoff: sprint snapshot, standup prep, and daily briefing in order"
 related-skills:
   - sprint-snapshot

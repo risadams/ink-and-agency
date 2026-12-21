@@ -2,9 +2,9 @@
 name: sprint-review
 category: scrum-sprint
 description: >
-  End-of-sprint stakeholder report comparing the sprint's start and end canvases, fitted to
-  the standard Scrum Master template. Use when the user says "sprint review", "end of sprint
-  report", "sprint stakeholder report", or invokes /sprint-review.
+  End-of-sprint stakeholder report from the sprint's start and end canvases. Use when the
+  user says "sprint review", "end of sprint report", "sprint stakeholder report", or
+  invokes /sprint-review. Fitted to the standard Scrum Master template.
 codex-short-description: "End-of-sprint stakeholder report comparing start and end sprint canvases"
 allowed-tools:
   - Read

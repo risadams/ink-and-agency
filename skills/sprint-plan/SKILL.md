@@ -2,9 +2,9 @@
 name: sprint-plan
 category: scrum-sprint
 description: >
-  Convert the start-of-sprint canvas into a planning report — committed scope, capacity vs
-  commitment, WIP-saturation risk, observations, risks. Use when the user says "sprint
-  plan", "sprint planning report", or invokes /sprint-plan.
+  Turn the start-of-sprint canvas into a planning report. Use when the user says "sprint
+  plan", "sprint planning report", or invokes /sprint-plan. Covers committed scope,
+  capacity vs commitment, WIP-saturation risk, observations, and risks.
 codex-short-description: "Convert the start-of-sprint canvas into a planning report"
 related-skills:
   - sprint-snapshot

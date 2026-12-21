@@ -3,10 +3,9 @@ name: issue-triage
 category: business-product
 codex-short-description: "Triage a bug into ranked root-cause hypotheses + solution paths (read-only)"
 description: >
-  Triage a bug or Jira ticket into ranked root-cause candidates and proposed solution paths.
-  Read-only unless the user opts in to publish. Use when the user says "triage this",
-  "triage [TICKET-KEY]", "what's causing this bug", "help me find the root cause", or
-  invokes /issue-triage.
+  Triage a bug or Jira ticket into ranked root causes and solution paths. Use when the
+  user says "triage this", "triage [TICKET-KEY]", "what's causing this bug", "help me find
+  the root cause", or invokes /issue-triage. Read-only unless the user opts in to publish.
 allowed-tools:
   - Read
   - Glob

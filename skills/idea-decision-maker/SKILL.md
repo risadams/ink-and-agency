@@ -4,8 +4,7 @@ category: research-analysis
 description: >
   Force a binary pick when the user is stuck between options — three clarifying questions,
   then a verdict with reasoning. The fast counterpart to idea-choice. Use when the user says
-  "I can't decide", "help me pick", "decision paralysis", "break the tie", or invokes /idea-
-  decision-maker.
+  "I can't decide", "help me pick", "decision paralysis", "break the tie", or invokes /idea-decision-maker.
 codex-short-description: "Force a binary pick when stuck between options — three questions, then a verdict"
 version: 2.0.0
 license: MIT

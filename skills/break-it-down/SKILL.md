@@ -2,11 +2,10 @@
 name: break-it-down
 category: exec-function
 description: >
-  Decode messages into plain language with tone and intent analysis. Breaks down
-  what someone actually means, analyzes emotional tone with probability scores,
-  and flags ambiguity. Use when user says "break it down", "what does this mean",
-  "decode this", "analyze this message", "what are they saying", or invokes
-  /break-it-down.
+  Decode a message into plain language: what they mean, the tone, what's ambiguous. Use
+  when user says "break it down", "what does this mean", "decode this", "analyze this
+  message", "what are they saying", or invokes /break-it-down. Scores emotional tone with
+  probabilities and flags ambiguity.
 version: 1.0.0
 license: MIT
 compatibility: claude-code codex opencode

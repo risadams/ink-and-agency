@@ -1,7 +1,11 @@
 ---
 name: domain-modeling
 category: research-analysis
-description: Actively build and sharpen a project's domain model — challenge fuzzy terms, stress-test with scenarios, and write CONTEXT.md and ADRs inline as decisions crystallise. Use when the user wants to pin down domain terminology or a ubiquitous language, record an architectural decision, or when another skill needs to maintain the domain model.
+description: >
+  Sharpen domain terminology and record it in CONTEXT.md and ADRs. Use when the user wants
+  to pin down domain terminology or a ubiquitous language, record an architectural
+  decision, or when another skill needs to maintain the domain model. Challenges fuzzy
+  terms and stress-tests them with scenarios.
 codex-short-description: "Sharpen domain terminology and record it in CONTEXT.md and ADRs"
 related-skills:
   - grill-with-docs

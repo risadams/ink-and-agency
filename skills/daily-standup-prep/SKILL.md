@@ -2,9 +2,9 @@
 name: daily-standup-prep
 category: scrum-sprint
 description: >
-  Generate a per-team standup report from recent Jira, GitLab, Confluence, and Git activity,
-  written into the Obsidian vault. Use when the user says "daily standup prep", "standup
-  report", "generate standup", "scrum prep", or invokes /daily-standup-prep.
+  Per-team standup report from Jira, GitLab, Confluence, and Git activity. Use when the
+  user says "daily standup prep", "standup report", "generate standup", "scrum prep", or
+  invokes /daily-standup-prep. Written into the Obsidian vault.
 codex-short-description: "Per-team standup report from Jira, GitLab, Confluence, and Git activity"
 allowed-tools:
   - Read

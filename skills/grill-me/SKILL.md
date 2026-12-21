@@ -1,7 +1,10 @@
 ---
 name: grill-me
 category: research-analysis
-description: Interview the user relentlessly about a plan or design until reaching shared understanding, resolving each branch of the decision tree. Use when user wants to stress-test a plan, get grilled on their design, or mentions "grill me".
+description: >
+  Interview the user relentlessly to stress-test a plan or design. Use when user wants to
+  stress-test a plan, get grilled on their design, or mentions "grill me". Resolves each
+  branch of the decision tree until there is shared understanding.
 codex-short-description: "Interview the user relentlessly to stress-test a plan or design"
 related-skills:
   - clarity-council

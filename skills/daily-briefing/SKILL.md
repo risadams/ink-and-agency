@@ -1,7 +1,11 @@
 ---
 name: daily-briefing
 category: exec-function
-description: Personal daily briefing assistant. Pulls the last 24 hours of email and calendar from Outlook, summarizes today's schedule, surfaces open action items, and proposes focus blocks. Use when user says "daily briefing", "morning briefing", or invokes /daily-briefing.
+description: >
+  Daily briefing from Outlook: email and calendar recap, action items, focus blocks. Use
+  when user says "daily briefing", "morning briefing", or invokes /daily-briefing.
+  Summarizes today's schedule, surfaces open action items, saves the note to the vault,
+  and proposes focus blocks.
 allowed-tools:
   - mcp__outlook__outlook_get_inbox_emails
   - mcp__outlook__outlook_get_calendar_events

@@ -272,8 +272,22 @@ foreach ($dir in $skillDirs) {
         Add-Error "$folder : invalid self-evolve '$($fm['self-evolve'])' (must be true or false)"
     }
 
-    # --- body hygiene (skills-only pack: no subagent-era orchestration prose) --
+    # --- folded description lines must not end in a hyphen ---------------------
+    # YAML joins folded (>) lines with a space, so "/branch-" + "rebase" becomes
+    # "/branch- rebase": a name no host can invoke. Wrap at a space instead.
     $body = Get-Content -Path $skillMd -Raw
+    if ($body -match '^---\s*\r?\n([\s\S]*?)\r?\n---') {
+        $inDesc = $false
+        foreach ($l in ($matches[1] -split '\r?\n')) {
+            if ($l -match '^description:\s*>') { $inDesc = $true; continue }
+            if ($inDesc -and $l -match '^\S') { $inDesc = $false }
+            if ($inDesc -and $l -match '[A-Za-z0-9/]-\s*$') {
+                Add-Error "$folder : folded description line ends in '-' - YAML joins it with a space ('$($l.Trim())'); wrap at a space instead"
+            }
+        }
+    }
+
+    # --- body hygiene (skills-only pack: no subagent-era orchestration prose) --
     $staleHits = @()
     if ($body -match '(?im)^\s*When invoked:') { $staleHits += 'When invoked:' }
     if ($body -match '(?i)Query context manager') { $staleHits += 'Query context manager' }

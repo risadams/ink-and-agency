@@ -5,8 +5,7 @@ codex-short-description: "Calibrate a message that stung: separate evidence from
 description: >
   Calibrate a message that stung — separate evidence from interpretation, score how much
   sting is warranted. Use when the user says "did they mean it that way", "is this
-  criticism", "am I reading this wrong", "this stung", or invokes /rejection-sensitivity-
-  check.
+  criticism", "am I reading this wrong", "this stung", or invokes /rejection-sensitivity-check.
 version: 1.0.0
 license: MIT
 compatibility: claude-code codex opencode

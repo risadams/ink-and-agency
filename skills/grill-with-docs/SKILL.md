@@ -1,7 +1,10 @@
 ---
 name: grill-with-docs
 category: research-analysis
-description: Grilling session that challenges your plan against the existing domain model, sharpens terminology, and updates documentation (CONTEXT.md, ADRs) inline as decisions crystallise. Use when user wants to stress-test a plan against their project's language and documented decisions.
+description: >
+  Stress-test a plan against the domain model, updating CONTEXT.md and ADRs. Use when user
+  wants to stress-test a plan against their project's language and documented decisions.
+  Sharpens terminology and records decisions inline as they crystallise.
 codex-short-description: "Stress-test a plan against the domain model, updating CONTEXT.md and ADRs"
 related-skills:
   - grill-me

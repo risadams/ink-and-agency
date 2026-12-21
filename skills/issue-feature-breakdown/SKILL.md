@@ -3,10 +3,10 @@ name: issue-feature-breakdown
 category: business-product
 codex-short-description: "Gather Jira/Confluence context + council pass into an actionable breakdown plan"
 description: >
-  Analyze a Jira ticket into an actionable breakdown, following linked tickets and
-  Confluence context to surface gaps and ambiguities. Read-only. Use when the user says
-  "break down this feature", "analyze this ticket", "feature breakdown", or provides a
-  ticket key for analysis.
+  Break a Jira ticket into an actionable plan, surfacing gaps and ambiguities. Use when
+  the user says "break down this feature", "analyze this ticket", "feature breakdown", or
+  provides a ticket key for analysis. Follows linked tickets and Confluence context.
+  Read-only.
 related-skills:
   - clarity-council
 loop-eligible: false

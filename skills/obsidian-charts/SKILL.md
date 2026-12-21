@@ -2,10 +2,10 @@
 name: obsidian-charts
 category: obsidian
 description: >
-  Build interactive Chart.js charts in Obsidian notes via `chart` codeblocks — inline
-  series, a markdown table by block ID, or a Dataview query. Use when the user wants to
-  chart, plot, graph, or visualize data in their Obsidian notes, or mentions "obsidian
-  charts" or "renderChart".
+  Build Chart.js charts in Obsidian notes via `chart` codeblocks. Use when the user wants
+  to chart, plot, graph, or visualize data in their Obsidian notes, or mentions "obsidian
+  charts" or "renderChart". Data comes from an inline series, a markdown table by block
+  ID, or a Dataview query.
 codex-short-description: "Build Chart.js charts in Obsidian notes from inline series, tables, or Dataview"
 related-skills:
   - obsidian-bases

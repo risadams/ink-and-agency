@@ -1,7 +1,11 @@
 ---
 name: codebase-design
 category: codebase-build
-description: Shared vocabulary and principles for designing deep modules — a lot of behaviour behind a small interface, placed at a clean seam. Use when designing or improving a module's interface, deciding where a seam goes, making code more testable or AI-navigable, or when another skill needs the deep-module vocabulary.
+description: >
+  Deep-module design vocabulary: small interfaces, clean seams. Use when designing or
+  improving a module's interface, deciding where a seam goes, making code more testable or
+  AI-navigable, or when another skill needs the deep-module vocabulary. A deep module puts
+  a lot of behaviour behind a small interface.
 codex-short-description: "Deep-module design vocabulary: interfaces, seams, adapters, depth"
 related-skills:
   - codebase-improve-architecture

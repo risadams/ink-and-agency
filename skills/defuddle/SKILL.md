@@ -2,9 +2,9 @@
 name: defuddle
 category: meta-orchestration
 description: >
-  Extract clean markdown from web pages using Defuddle CLI, stripping navigation and clutter
-  to save tokens. Use instead of WebFetch for any standard web page, documentation, article,
-  or blog post — but not for URLs ending in .md, which WebFetch handles directly.
+  Extract clean markdown from web pages via Defuddle CLI, stripping clutter to save
+  tokens. Use when fetching any standard web page, documentation, article, or blog post,
+  instead of WebFetch; not for URLs ending in .md, which WebFetch handles directly.
 codex-short-description: "Extract clean markdown from web pages via Defuddle CLI, stripping clutter"
 loop-eligible: false
 

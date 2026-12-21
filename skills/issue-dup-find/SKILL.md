@@ -3,9 +3,9 @@ name: issue-dup-find
 category: business-product
 codex-short-description: "Scan open Jira issues for likely duplicates; markdown report with probability + reason"
 description: >
-  Scan a Jira project's open issues for likely duplicates and report each suspected pair
-  with a probability score and reasoning. Read-only. Use when the user says "find
-  duplicates", "duplicate check", "dedupe issues", or invokes /issue-dup-find.
+  Find likely duplicate issues in a Jira project, with probability and reasons. Use when
+  the user says "find duplicates", "duplicate check", "dedupe issues", or invokes
+  /issue-dup-find. Read-only.
 allowed-tools:
   - Read
   - Write

@@ -3,10 +3,10 @@ name: issue-draft-release-notes
 category: business-product
 codex-short-description: "Draft a customer-facing release note for a Jira ticket from ticket + MR context"
 description: >
-  Draft a customer-facing release note for a Jira ticket from its context and linked merge
-  requests. Read-only unless the user opts in to publish. Use when the user says "draft
-  release notes", "write a release note", "release note for [TICKET-KEY]", or invokes
-  /issue-draft-release-notes.
+  Draft a customer-facing release note for a Jira ticket and its linked MRs. Use when the
+  user says "draft release notes", "write a release note", "release note for
+  [TICKET-KEY]", or invokes /issue-draft-release-notes. Read-only unless the user opts in
+  to publish.
 allowed-tools:
   - Read
   - Bash

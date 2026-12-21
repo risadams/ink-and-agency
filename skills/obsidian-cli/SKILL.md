@@ -2,9 +2,9 @@
 name: obsidian-cli
 category: obsidian
 description: >
-  Read, create, search, and manage Obsidian vault notes, tasks, and properties from the
-  command line; also supports plugin and theme development and debugging. Use when the user
-  asks to interact with their Obsidian vault or develop Obsidian plugins and themes.
+  Manage Obsidian vault notes, tasks, and properties from the command line. Use when the
+  user asks to interact with their Obsidian vault or develop Obsidian plugins and themes.
+  Also supports plugin and theme debugging.
 codex-short-description: "Manage Obsidian vault notes, tasks, and properties from the command line"
 related-skills:
   - obsidian-vault

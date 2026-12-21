@@ -3,9 +3,10 @@ name: hyperfocus-recovery
 category: exec-function
 codex-short-description: "Rebuild context after a deep session or interruption from git and file artifacts"
 description: >
-  Reconstruct context after a deep session or interruption from git diff, modified files,
-  and recent commits, then propose the next concrete action. Use when the user says "what
-  was I doing", "where did I leave off", "lost my place", or invokes /hyperfocus-recovery.
+  Rebuild context after a deep session or interruption and propose the next action. Use
+  when the user says "what was I doing", "where did I leave off", "lost my place", or
+  invokes /hyperfocus-recovery. Works from a park file if one exists, then git diff,
+  modified files, and recent commits.
 version: 1.0.0
 license: MIT
 compatibility: claude-code codex opencode
