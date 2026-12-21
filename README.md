@@ -7,7 +7,7 @@ An **[Agent Plugins](https://agent-plugins.org) 1.0.0** plugin — one installab
 - **Ink** — workflow skills: writing, sprint/Scrum, issue management, Obsidian tooling, codebase analysis, debugging, research, teaching, an end-to-end build loop (plan→spec→tickets→implement→tdd→review), and neurodivergent-friendly executive-function support, with a `which-skill` router over them all.
 - **Agency** — the `clarity-council` skill: multi-perspective decisions (single / multi / iterative modes) through 31 compact decision lenses — statistics, psychology, delivery, architecture, risk, and more — that the workflow skills call on.
 
-**80 skills total**, one folder each directly under `skills/` — the flat layout Agent Plugins fixes for skill discovery, so every host finds the same set without host-specific configuration. Each skill declares its browsing category in frontmatter; [CATEGORIES.md](skills/CATEGORIES.md) is the index. (The pack once carried hundreds of generic specialist and persona files; they were retired — a capable model covers generic expertise, so the pack keeps only workflows and the lenses that change how a decision is weighed.)
+**83 skills total**, one folder each directly under `skills/` — the flat layout Agent Plugins fixes for skill discovery, so every host finds the same set without host-specific configuration. Each skill declares its browsing category in frontmatter; [CATEGORIES.md](skills/CATEGORIES.md) is the index. (The pack once carried hundreds of generic specialist and persona files; they were retired — a capable model covers generic expertise, so the pack keeps only workflows and the lenses that change how a decision is weighed.)
 
 Formerly two repositories: [risadams/skills](https://github.com/risadams/skills) and [risadams/claude-subagent](https://github.com/risadams/claude-subagent). Both histories are preserved via `git subtree`.
 
@@ -24,14 +24,15 @@ ink-and-agency/
 ├── plugin.json                  # Agent Plugins 1.0.0 manifest (GENERATED — do not edit)
 ├── AGENTS.md                    # Maintainer guidance (canonical; Codex auto-loads it)
 ├── CLAUDE.md                    # Mirror of AGENTS.md (GENERATED — do not edit)
-├── skills/                      # 80 skills, flat — one folder each (shared by every host)
+├── skills/                      # 83 skills, flat — one folder each (shared by every host)
 │   ├── <name>/SKILL.md          # canonical skill; `category:` frontmatter is the browsing bucket
 │   ├── <name>/agents/openai.yaml  # Codex picker metadata (GENERATED — do not edit)
 │   ├── sprint-plan/             #   e.g. scrum-sprint
 │   ├── debug/                   #   e.g. codebase-build
 │   ├── clarity-council/         # the decision council — featured skill; LENSES.md holds every lens
-│   ├── ... (see CATEGORIES.md for all 80 grouped by category)
+│   ├── ... (see CATEGORIES.md for all 83 grouped by category)
 │   ├── CATEGORIES.md            # Browsable index of all skills by category
+│   ├── CONFIG.md                # Per-user values (vault root, Jira project, timezone…): keys and how skills resolve them
 │   ├── FLOWS.md                 # How skills chain into flows (which-skill routes on this)
 │   ├── PORTABILITY.md           # How to interpret Claude tool names on other hosts
 │   └── SELF-EVOLVE.md           # The self-evolution contract every skill's footer points to
@@ -72,7 +73,7 @@ Add the marketplace once, then install the plugin:
 /plugin install ink-and-agency
 ```
 
-This installs all 80 skills. Or load locally for development (no marketplace, picks up your working copy):
+This installs all 83 skills. Or load locally for development (no marketplace, picks up your working copy):
 
 ```sh
 claude --plugin-dir /path/to/ink-and-agency

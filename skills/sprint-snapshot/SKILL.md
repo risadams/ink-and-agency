@@ -60,6 +60,8 @@ JIRA project key, vault root, GitLab base, default team, capacity, and velocity 
 | `{{vault_root}}` | `reference_obsidian_vault.md` (`**Vault root:**` line) | `C:\Users\<user>\dev\<vault>\` |
 | `{{jira_project}}` | `reference_jira_default_project.md` | `PROJ` |
 | `{{default_team}}` | `reference_default_scrum_team.md` (create if missing) | Prompt once — recommend `Aurora` (matches PS script default), then persist |
+| `{{story_points_field}}` | `reference_jira_default_project.md` (`**Story Points field:**` line) | No default — prompt on first run (find it with a Jira field search for "Story Points"), then persist |
+| `{{timezone}}` | `reference_timezone.md` (`**Timezone:**` line) | The machine's local timezone — don't prompt |
 | `{{rosters_dir}}` | derived | `{{vault_root}}\Scrum Teams\_rosters\` |
 | `{{output_root}}` | derived | `{{vault_root}}\Scrum Teams\<Team>\Scrum 📅\INC <Inc>\Sprint <Sprint>\` |
 | `{{sprint_config}}` | derived | `{{output_root}}\_sprint.md` (frontmatter holds capacity / start / end / last_velocity / avg_velocity) |
@@ -114,7 +116,7 @@ Resolve every `{{placeholder}}` per the table above. Load the roster CSV using t
 
 **Auto-derive `Phase`** (unless user overrode):
 
-| Days since `StartDate` (Pittsburgh local) | Phase |
+| Days since `StartDate` (`{{timezone}}` local) | Phase |
 | :--- | :--- |
 | ≤ 0 | `start` |
 | 1–7 | `week 1` |
@@ -142,12 +144,12 @@ Single call:
 ```
 jira_search(
   jql=<effective JQL>,
-  fields="summary,description,status,assignee,priority,issuetype,labels,customfield_10106",
+  fields="summary,description,status,assignee,priority,issuetype,labels,{{story_points_field}}",
   max_results=200
 )
 ```
 
-`customfield_10106` is **Story Points** (matches the PS script). Don't refetch per-issue unless the search response is truncated. Cap at 200 — warn if hit.
+`{{story_points_field}}` is the Jira field holding **Story Points**. Don't refetch per-issue unless the search response is truncated. Cap at 200 — warn if hit.
 
 ### Phase 4 — Match + bucket
 
@@ -227,11 +229,11 @@ Saved:      [week 1.canvas](Scrum Teams/Aurora/Scrum 📅/INC 28/Sprint 2/week 1
 - **Never overwrite an existing canvas or markdown summary silently.** Always confirm via `AskUserQuestion`.
 - **Confirm before persisting to memory or to the sprint config note.** When populating a missing value, use the PS-script default as the recommended option but let the user override before writing.
 - **Phase label is preserved literally** including the space (`week 1`, not `week-1`) — the PS script's filenames are the canonical convention and other tools may consume them.
-- **Pittsburgh local time** for snapshot timestamps and phase derivation. Jira `updated` cutoffs use ISO date (`YYYY-MM-DD`).
+- **`{{timezone}}` local time** for snapshot timestamps and phase derivation. Jira `updated` cutoffs use ISO date (`YYYY-MM-DD`).
 - **No fabricated data.** If Jira fails, surface the failure in the console summary and abort. Do not invent issues. (Unlike daily-standup-prep, partial outputs aren't useful here — a snapshot must reflect real Jira state.)
 - **Wikilinks for team members only when the vault person note exists.** Use `Glob("{{vault_root}}/🤼 Team/**/@*.md")` to verify before writing `[[@First Last]]`. Fall back to bold plain text otherwise — never invent a wikilink.
 - **`JIRA:KEY` for issue references.** This is the Obsidian Jira plugin's auto-link convention — do not wrap in a wikilink, do not add the URL inline.
-- **Story Points = `customfield_10106`.** This is the PS-script's hardcoded ID and it matches the user's Jira instance. If the field is missing for an issue, treat as `0` and increment `ticketsWithoutPoints`.
+- **Story Points = `{{story_points_field}}`.** The field ID differs between Jira instances, so it is never hardcoded. If the field is missing for an issue, treat as `0` and increment `ticketsWithoutPoints`.
 - **Auto-derived phase is a suggestion.** Always echo the derived phase in Phase 2 output so the user can rerun with `--phase` if they disagree.
 
 ## Edge cases
@@ -244,7 +246,7 @@ Saved:      [week 1.canvas](Scrum Teams/Aurora/Scrum 📅/INC 28/Sprint 2/week 1
 - **Assignee not on roster** — goes in the off-team group on the right of the canvas; tracked separately in `offTeamMembersWorkload`. Don't pollute the team workload total with off-team points.
 - **Vault `🤼 Team` folder missing the person note** — render bold plain text instead of a broken wikilink. Same rule as `daily-standup-prep`.
 - **Re-run on the same phase** — overwrite/timestamp/skip prompt for `.canvas` and `.md`. The JSONL row is always appended (it's the point-in-time history).
-- **`customfield_10106` field name differs in the user's Jira** — the field ID is the user's confirmed Story Points field per the PS script. If a future Jira config change breaks it, the skill will count everything as 0 points and surface the anomaly in the console summary; the fix is to update the field ID in `reference_jira_default_project.md` (add a `**Story Points field:**` line).
+- **The recorded Story Points field stops matching** — if a Jira config change breaks it, the skill will count everything as 0 points and surface the anomaly in the console summary; the fix is to update the field ID in `reference_jira_default_project.md` (add a `**Story Points field:**` line).
 - **Pre-sprint snapshot (`AsOf` = sprint start)** — the PS script's intended use case for `start` phase. JQL filter still works because the issues already have the sprint label by then.
 
 ## Related skills

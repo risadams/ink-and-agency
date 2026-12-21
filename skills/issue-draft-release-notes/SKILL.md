@@ -3,10 +3,10 @@ name: issue-draft-release-notes
 category: business-product
 codex-short-description: "Draft a customer-facing release note for a Jira ticket from ticket + MR context"
 description: >
-  Draft a customer-facing release note for a Jira ticket from its context and linked merge
-  requests. Read-only unless the user opts in to publish. Use when the user says "draft
-  release notes", "write a release note", "release note for [TICKET-KEY]", or invokes
-  /issue-draft-release-notes.
+  Draft a customer-facing release note for a Jira ticket and its linked MRs. Use when the
+  user says "draft release notes", "write a release note", "release note for
+  [TICKET-KEY]", or invokes /issue-draft-release-notes. Read-only unless the user opts in
+  to publish.
 allowed-tools:
   - Read
   - Bash
@@ -69,7 +69,7 @@ Locate merge requests tied to this ticket:
 2. **By search** — `list_merge_requests` filtered on the ticket key (MR titles and branch names usually embed it, e.g. `feature/PRJ-1234-...`). Limit to the most relevant 5.
 3. For each relevant MR: read the **title, description, and changed-files list** (`list_merge_request_changed_files`). Pull diffs (`get_merge_request_diffs`) **only** when the description is thin and you need to infer user-visible behavior — release notes describe *what changed for the user*, not line-level detail. If a diff exceeds ~2000 lines, rely on the file list + MR description.
 
-Resolve the GitLab project path from memory (`reference_gitlab_config.md`) — do not hardcode URLs. If no MRs are found, note that and draft from the ticket context alone.
+Resolve the GitLab project path from `reference_gitlab_config.md` as [CONFIG.md](../CONFIG.md) describes — do not hardcode URLs. If no MRs are found, note that and draft from the ticket context alone.
 
 Produce a one-line **"what actually changed"** takeaway per MR.
 

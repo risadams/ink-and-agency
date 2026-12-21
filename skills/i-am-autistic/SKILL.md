@@ -3,10 +3,10 @@ name: i-am-autistic
 category: exec-function
 codex-short-description: "Shape all output for an autistic reader: literal, explicit modality, quantified uncertainty"
 description: >
-  Shape every response for an autistic reader — direct statements, required/optional labels,
-  literal language, quantified uncertainty, named social subtext. Use when the user says
-  "I'm autistic", asks for literal or direct output, or invokes /i-am-autistic — then keep
-  applying it all session.
+  Shape every response for an autistic reader: literal, explicit, quantified. Use when the
+  user says "I'm autistic", asks for literal or direct output, or invokes /i-am-autistic,
+  then keep applying it all session. Direct statements, required/optional labels,
+  quantified uncertainty, named social subtext.
 version: 1.0.0
 license: MIT
 compatibility: claude-code codex opencode

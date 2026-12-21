@@ -3,9 +3,10 @@ name: writing-cold-open
 category: writing
 codex-short-description: "Get the first sentence when the blank cursor is winning; 2-3 openings, then steps out"
 description: >
-  Produce the first sentence of a message when the blank cursor is winning — two or three
-  openings matched to relationship and goal, then step out. Use when the user says "cold
-  open", "help me start this message", "how do I begin", or invokes /writing-cold-open.
+  Get the first sentence of a message when the blank cursor is winning. Use when the user
+  says "cold open", "help me start this message", "how do I begin", or invokes
+  /writing-cold-open. Offers two or three openings matched to relationship and goal, then
+  steps out.
 version: 1.0.0
 license: MIT
 compatibility: claude-code codex opencode

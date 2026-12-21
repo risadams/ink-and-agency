@@ -34,7 +34,7 @@ The spec lands in a **staging directory** the user controls, laid out spec-kit s
 Resolve `<staging>` in this order:
 
 1. A path the user passed as an argument this run.
-2. The memory default `reference_plan_staging_dir.md`, if it exists.
+2. The recorded default `reference_plan_staging_dir.md`, if it exists (see [CONFIG.md](../CONFIG.md)).
 3. Otherwise **ask** where to stage (offer a sensible default like `./specs/` or `.plans/` under the repo). Offer to record the answer to `reference_plan_staging_dir.md` so future runs skip the prompt — record only if the user agrees.
 
 Pick the next free `NNN` (zero-padded, starting `001`) in the staging dir and a kebab-case `<feature-slug>` from the feature name. State the resolved path back before writing.

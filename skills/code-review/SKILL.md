@@ -2,9 +2,10 @@
 name: code-review
 category: codebase-build
 description: >
-  Two-axis review of the working diff since a fixed point — Standards (repo conventions and
-  code smells) and Spec (matches the originating ticket). Use when the user wants to review
-  a branch or work-in-progress changes, says "review since X", or asks for a pre-MR review.
+  Two-axis review of the working diff: Standards and Spec. Use when the user wants to
+  review a branch or work-in-progress changes, says "review since X", or asks for a pre-MR
+  review. Standards checks repo conventions and code smells; Spec checks the change
+  matches the originating ticket.
 codex-short-description: "Two-axis (Standards + Spec) review of the working diff"
 compatibility: claude-code codex opencode
 ---
@@ -18,7 +19,7 @@ Two-axis review of the diff between `HEAD` and a fixed point the user supplies:
 
 Both axes run as **parallel sub-agents** so they don't pollute each other's context, then this skill aggregates their findings.
 
-> **Not `mr-review`.** This reviews your **working diff** (local branch, pre-MR) against a fixed point, using two focused axes. `mr-review` / `mr-gatekeep` review a **posted GitLab MR** for process compliance and sign-off. Reach for `code-review` while building; `mr-review` once the MR is up.
+> **Not `mr-review`.** This reviews your **working diff** (local branch, pre-MR) against a fixed point, using two focused axes. `mr-review` / `mr-gatekeep` (private skills, if installed) review a **posted GitLab MR** for process compliance and sign-off. Reach for `code-review` while building; `mr-review` once the MR is up.
 
 ## Process
 

@@ -2,9 +2,9 @@
 name: daily-standup-prep
 category: scrum-sprint
 description: >
-  Generate a per-team standup report from recent Jira, GitLab, Confluence, and Git activity,
-  written into the Obsidian vault. Use when the user says "daily standup prep", "standup
-  report", "generate standup", "scrum prep", or invokes /daily-standup-prep.
+  Per-team standup report from Jira, GitLab, Confluence, and Git activity. Use when the
+  user says "daily standup prep", "standup report", "generate standup", "scrum prep", or
+  invokes /daily-standup-prep. Written into the Obsidian vault.
 codex-short-description: "Per-team standup report from Jira, GitLab, Confluence, and Git activity"
 allowed-tools:
   - Read
@@ -36,12 +36,12 @@ compatibility: claude-code codex opencode
 
 Per-team standup report. Read-only across Jira, GitLab, Confluence, and Git. Writes one markdown file per team to the Obsidian vault.
 
-This skill is a Claude Code port of `D:\powershell-scripting\src\bin\Get-Standup-Report.ps1` — same inputs, same template placeholders, same output path layout, same identity-matching rules. See [REFERENCE.md](REFERENCE.md) for the algorithm and per-section formatter contracts. See [EXAMPLES.md](EXAMPLES.md) for invocation parity with the PS script.
+This skill is a port of the author's `Get-Standup-Report.ps1` PowerShell script — same inputs, same template placeholders, same output path layout, same identity-matching rules. See [REFERENCE.md](REFERENCE.md) for the algorithm and per-section formatter contracts. See [EXAMPLES.md](EXAMPLES.md) for invocation parity with the PS script.
 
 ## Quick start
 
 ```text
-/daily-standup-prep                                 → Pyrite, last 2 days, INC 25 / Sprint 1
+/daily-standup-prep                                 → default team, last 2 days, current INC / sprint
 /daily-standup-prep Onyx                            → single team
 /daily-standup-prep Pyrite,Onyx --days 3 --inc 26   → multi-team, custom window
 /daily-standup-prep --no-gitlab --no-confluence     → toggle sections off
@@ -51,12 +51,12 @@ This skill is a Claude Code port of `D:\powershell-scripting\src\bin\Get-Standup
 
 | Param | Default | Maps to PS |
 | :--- | :--- | :--- |
-| `Teams` | `["Pyrite"]` | `-Teams` (string[]) |
+| `Teams` | `[{{default_team}}]` | `-Teams` (string[]) |
 | `DaysToLookBack` | `2` | `-DaysToLookBack` |
 | `JQL` | auto-built | `-JQL` |
-| `GitRepoPath` | `D:\paas\` | `-GitRepoPath` |
-| `Inc` | `25` | `-Inc` |
-| `Sprint` | `1` | `-Sprint` |
+| `GitRepoPath` | `{{git_repo_path}}` | `-GitRepoPath` |
+| `Inc` | from sprint-config or prompt | `-Inc` |
+| `Sprint` | from sprint-config or prompt | `-Sprint` |
 | `IncludeJiraIssues` / `IncludeGitCommits` / `IncludeGitLabActivity` / `IncludeConfluenceActivity` / `IncludeKanbanDiagram` / `IncludeStandupOrder` | all `true` | same |
 | `IncludeSprintPulse` | `true` | new — runs Phase 4.5 (daily snapshot + council burndown/forecast/suggestions). Toggle off with `--no-sprint-pulse` |
 
@@ -66,24 +66,28 @@ JIRA base, Confluence base, GitLab base + group, vault root, and template path a
 
 | Placeholder | Memory file | Default content / how to populate |
 | :--- | :--- | :--- |
-| `{{vault_root}}` | `reference_obsidian_vault.md` (`**Vault root:**` line) | `C:\Users\chris.adams\dev\gd-pkms\` — already populated |
-| `{{jira_project}}` | `reference_jira_default_project.md` (`**Default Jira project key:**` line) | `PRJ` — already populated |
-| `{{confluence_space}}` | `reference_confluence_default_space.md` | `PP` — already populated |
+| `{{vault_root}}` | `reference_obsidian_vault.md` (`**Vault root:**` line) | No default — prompt on first run |
+| `{{jira_project}}` | `reference_jira_default_project.md` (`**Default Jira project key:**` line) | No default — prompt on first run |
+| `{{confluence_space}}` | `reference_confluence_default_space.md` | No default — prompt on first run |
+| `{{default_team}}` | `reference_default_scrum_team.md` (shared with `sprint-snapshot`) | No default — prompt on first run |
+| `{{git_repo_path}}` | `reference_git_repo_path.md` (`**Git repo path:**` line) | No default — prompt on first run; skip git commits if the user has none |
+| `{{gitlab_group}}` | `reference_gitlab_config.md` (`**GitLab group id:**` line) | no default — prompt on first run |
+| `{{timezone}}` | `reference_timezone.md` (`**Timezone:**` line) | The machine's local timezone — don't prompt |
 | `{{template_path}}` | derived | `{{vault_root}}\🗃Templates\Standup.md` (no separate memory) |
 | `{{rosters_dir}}` | derived | `{{vault_root}}\Scrum Teams\_rosters\` |
 | `{{output_root}}` | derived | `{{vault_root}}\Scrum Teams\` (per-team subfolder appended later) |
 
-If a memory file is missing or its value is `<unset>`, **prompt once via `AskUserQuestion`** with the PS-script default as the recommended option, then write the answer back so the next run skips the prompt. Same pattern as `daily-briefing`.
+If a memory file is missing or its value is `<unset>`, **prompt once via `AskUserQuestion`** with the PS-script default as the recommended option, then write the answer back so the next run skips the prompt. The full contract is [CONFIG.md](../CONFIG.md).
 
 ## Roster bootstrap (first-run only)
 
-The PS script reads `D:\powershell-scripting\src\bin\Teams\<Team>.csv`. We move ownership of those CSVs into the vault so the user maintains them in one place going forward.
+The PS script reads rosters from a `Teams\<Team>.csv` folder beside the script. We move ownership of those CSVs into the vault so the user maintains them in one place going forward.
 
 For each team in the run:
 
 1. Look for `{{rosters_dir}}\<Team>.csv` (case-insensitive). If present, use it.
-2. If missing **and** `D:\powershell-scripting\src\bin\Teams\<Team>.csv` exists, prompt via `AskUserQuestion`:
-   *"No roster found at `{{rosters_dir}}\<Team>.csv`. Copy from the powershell-scripting repo?"* — options: `Copy (recommended)`, `Use repo path this run only`, `Skip team`.
+2. If missing, prompt via `AskUserQuestion`:
+   *"No roster found at `{{rosters_dir}}\<Team>.csv`. Copy one from an existing roster CSV (give its path)?"* — options: `Copy (recommended)`, `Use repo path this run only`, `Skip team`.
 3. On `Copy`: `mkdir -p "{{rosters_dir}}"`, then copy the file. Tell the user the new path is the canonical location going forward.
 4. If neither path exists, skip the team and warn — do not invent a roster.
 
@@ -111,12 +115,12 @@ Resolve every `{{placeholder}}` per the table above. Load the roster CSV into a 
 
 ### Phase 2 — Window + JQL
 
-- `activity_since` = midnight (Pittsburgh local) `DaysToLookBack` days ago.
+- `activity_since` = midnight (`{{timezone}}` local) `DaysToLookBack` days ago.
 - `since_iso` = `YYYY-MM-DDTHH:mm:ssZ` for GitLab/Confluence cutoffs.
 - `since_date` = `YYYY-MM-DD` for `git log --since`.
 - If `JQL` arg is empty: build `project = {{jira_project}} AND updated >= startOfDay(-{N}d)` where `N = DaysToLookBack`.
 
-State the chosen window in one short sentence: *"Gathering Pyrite standup for window 2026-05-11 → 2026-05-13 (2-day lookback)."*
+State the chosen window in one short sentence: *"Gathering <Team> standup for window <start> → <end> (2-day lookback)."*
 
 ### Phase 3 — Gather data (parallel)
 
@@ -125,12 +129,12 @@ Issue these MCP/Bash calls in a single response when section toggles allow:
 - **Jira issues** (`IncludeJiraIssues` or `IncludeKanbanDiagram`): `jira_search(jql=<jql>, fields="summary,status,assignee,issuetype,updated")` with pagination to a sane cap. For each result, follow up with `jira_get_changelog` and `jira_get_comments` only when the issue's `updated` is within the window — skip the fetch otherwise to save tokens.
 - **Jira kanban** (`IncludeKanbanDiagram` only): second `jira_search` with `project = {{jira_project}} AND sprint in openSprints() AND labels in ({lowercase team names})`. Capture `key, summary, status, assignee.displayName, issuetype.name`.
 - **GitLab MRs + discussions** (`IncludeGitLabActivity`):
-  1. `list_group_projects(group_id="{{gitlab.XXXX}}")` to get all project IDs in the group (subgroups included).
+  1. `list_group_projects(group_id="{{gitlab_group}}")` to get all project IDs in the group (subgroups included).
   2. For each project: `list_merge_requests(project_id, updated_after=<since_iso>, per_page=100)`.
   3. For each MR: `mr_discussions(project_id, merge_request_iid)` capped at 100 notes.
 - **GitLab pipelines** (`IncludeGitLabActivity`): for each project, `list_pipelines(project_id, updated_after=<since_iso>, per_page=100)`. For each, `get_pipeline(project_id, pipeline_id)` to read the triggering user.
 - **Confluence pages** (`IncludeConfluenceActivity`): `confluence_search(cql="lastModified >= '{since_date}' AND space = {{confluence_space}}")`. For each, `confluence_get_page(page_id, expand="history.lastUpdated,version,space,body.view")`.
-- **Git commits** (`IncludeGitCommits`): Bash sequence — confirm `{{git_repo}}\.git` exists; `git -C "{{git_repo}}" fetch --all`; `git -C "{{git_repo}}" log --all --since="{since_date}" --pretty=format:"%H|%an|%ae|%aI|%s"`. Parse pipe-delimited lines.
+- **Git commits** (`IncludeGitCommits`): Bash sequence — confirm `{GitRepoPath}\.git` exists; `git -C "{GitRepoPath}" fetch --all`; `git -C "{GitRepoPath}" log --all --since="{since_date}" --pretty=format:"%H|%an|%ae|%aI|%s"`. Parse pipe-delimited lines.
 
 If any external system fails to respond, log a warning and continue with empty results for that section — never fabricate. If `IncludeKanbanDiagram` is on but Jira fails, render `_No kanban data — Jira unavailable._` rather than skipping the placeholder.
 
@@ -166,7 +170,7 @@ Each placeholder in the template gets a string built from the matched data. Form
 ### Phase 6 — Substitute and write
 
 1. `Read` `{{template_path}}`. The template is the user's master Standup template — never modify it.
-2. Replace placeholders **in this exact set** (matches the PS `ConvertTo-TemplateMarkdown` function plus the three Phase 4.5 additions): `{{date}}`, `{{team}}`, `{{sprint}}`, `{{increment}}`, `{{talking_order}}`, `{{jira_state}}`, `{{jira_issues}}`, `{{git_updates}}`, `{{confluence_updates}}`, `{{gitlab_updates}}`, `{{burndown_chart}}`, `{{forecast_note}}`, `{{scrum_suggestions}}`. Date format `YYYY-MM-DD` (Pittsburgh local). Team name written **TitleCase** (first char upper, rest lower) to match the PS `$formattedTeam` line. The three pulse placeholders are no-ops if the user's template doesn't reference them — the substitution still runs cleanly. Note this once when a template lacks them so the user knows to add them if they want the pulse rendered (e.g. under a `## Sprint Pulse` heading containing `{{burndown_chart}}`, then `### Forecast` `{{forecast_note}}`, then `### Suggestions` `{{scrum_suggestions}}`).
+2. Replace placeholders **in this exact set** (matches the PS `ConvertTo-TemplateMarkdown` function plus the three Phase 4.5 additions): `{{date}}`, `{{team}}`, `{{sprint}}`, `{{increment}}`, `{{talking_order}}`, `{{jira_state}}`, `{{jira_issues}}`, `{{git_updates}}`, `{{confluence_updates}}`, `{{gitlab_updates}}`, `{{burndown_chart}}`, `{{forecast_note}}`, `{{scrum_suggestions}}`. Date format `YYYY-MM-DD` (`{{timezone}}` local). Team name written **TitleCase** (first char upper, rest lower) to match the PS `$formattedTeam` line. The three pulse placeholders are no-ops if the user's template doesn't reference them — the substitution still runs cleanly. Note this once when a template lacks them so the user knows to add them if they want the pulse rendered (e.g. under a `## Sprint Pulse` heading containing `{{burndown_chart}}`, then `### Forecast` `{{forecast_note}}`, then `### Suggestions` `{{scrum_suggestions}}`).
 3. Compute output path: `{{vault_root}}\Scrum Teams\<TeamTitleCase>\Scrum 📅\INC {Inc}\Sprint {Sprint}\YYYY-MM-DD.md` — note the `📅` emoji is preserved literally; forward slashes work fine in bash on Windows.
 4. `mkdir -p` the parent directory.
 5. **Never overwrite silently.** If the file exists, `Read` it, then `AskUserQuestion`: `Overwrite` / `Append as ## Re-run HH:MM section` / `Skip save`.
@@ -206,7 +210,7 @@ Saved: <markdown link>
 - **Confirm before persisting to memory.** When populating an `<unset>` value (GitLab base URL, etc.), use the PS-script default as the recommended option but let the user override before writing.
 - **Wikilinks for team members only when the vault person note exists.** Use `Glob("{{vault_root}}/🤼 Team/**/@*.md")` to verify before writing `[[@First Last]]`. If the vault has no canonical note for a roster member, render plain text — don't pollute the graph with broken links.
 - **TitleCase team names in output.** `pyrite` → `Pyrite` (first char upper, rest lower) — matches the PS `$formattedTeam` line so vault paths and frontmatter stay consistent.
-- **Pittsburgh local time.** All `Date` columns and the filename use America/New_York. The `git log` `%aI` and ISO timestamps from Jira/GitLab/Confluence are converted before display.
+- **Local time (`{{timezone}}`).** All `Date` columns and the filename use it. The `git log` `%aI` and ISO timestamps from Jira/GitLab/Confluence are converted before display.
 - **Section toggle semantics match the PS script.** Skipping a section (e.g., `--no-gitlab`) means: don't gather, don't fetch, and substitute an empty string for the placeholder — the template still resolves cleanly.
 - **No fabricated data.** If an MCP fails, surface the failure in the console summary and put a `_<system> unavailable_` note in the corresponding section. Do not invent.
 - **Sprint pulse is delegated, never inlined.** The `daily` snapshot must come from `sprint-snapshot` and the burndown/forecast/suggestions must come from `clarity-council`'s three pinned personas. Do not author burndown charts, forecasts, or scrum-master suggestions inline — that bypasses the persona constraints (infographics-expert's chartjunk rules, statistics-expert's confidence-band requirement, etc.) that make these artifacts trustworthy.
@@ -217,7 +221,7 @@ Saved: <markdown link>
 - **No team members loaded** — warn and skip the team. Don't render an empty report (matches PS `if ($teamMembers.Count -eq 0)` guard).
 - **Roster CSV missing for one of N teams** — process the others; warn for the missing one.
 - **Vault `🤼 Team` folder doesn't have a `@First Last.md` note for a roster member** — render plain `First Last` instead of a wikilink in `{{talking_order}}` and `{{git_updates}}`.
-- **Git repo not present at `{{git_repo}}`** — skip git commit collection silently; render an empty `{{git_updates}}` section.
+- **Git repo not present at `{GitRepoPath}`** — skip git commit collection silently; render an empty `{{git_updates}}` section.
 - **Jira sprint label missing** for the team (kanban query returns 0) — render `_No <Team> items found in current sprint._` for `{{jira_state}}`.
 - **GitLab group returns 0 projects** — surface a warning; the user may have lost group membership. Render `_No GitLab activity found in the specified time period._`.
 - **Re-run on the same day** — same overwrite/append/skip prompt as `daily-briefing`.

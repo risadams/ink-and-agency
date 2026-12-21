@@ -29,7 +29,7 @@ The skill runs a 3-step process: gather requirements (task/domain, use cases, sc
 
 ### Outputs
 
-- A new skill folder under `~/.claude/skills/{skill-name}/` with:
+- A new skill folder under the host's skills directory, `<skills-dir>/{skill-name}/` (Claude Code personal skills: `~/.claude/skills`; in this pack: `skills`), with:
   - `SKILL.md` (required, with proper frontmatter)
   - Optional: `REFERENCE.md`, `EXAMPLES.md`
   - Optional: `scripts/` directory with utilities
@@ -62,7 +62,7 @@ Skill: 4. Any reference materials? Schema for the JSON, prior examples?
 You: I have a Python script that does roughly this. Here's the file path.
 
 Skill: Step 2 — Drafting.
-       Folder: ~/.claude/skills/markdown-to-slides/
+       Folder: <skills-dir>/markdown-to-slides/
 
        Files I'll create:
        - SKILL.md (~80 lines): description + workflow + JSON schema
@@ -92,7 +92,7 @@ Skill: [Updates description, writes the three files, runs review checklist]
        ✗ No time-sensitive info — verified
        ✗ Consistent terminology — verified
 
-       Skill ready at ~/.claude/skills/markdown-to-slides/.
+       Skill ready at <skills-dir>/markdown-to-slides/.
 ```
 
 ## Getting the most out of it
@@ -125,7 +125,7 @@ Skill: [Step 1 — Requirements gathering]
        Scripts needed? No — it's interpretation, not deterministic.
 
        [Step 2 — Drafting]
-       Folder: ~/.claude/skills/decode-message/
+       Folder: <skills-dir>/decode-message/
        Single file: SKILL.md (~60 lines)
 
        ---
@@ -157,7 +157,7 @@ Skill: [Step 1 — Requirements gathering]
        reference doc separate from the SKILL.
 
        [Step 2 — Drafting]
-       Folder: ~/.claude/skills/postgres-migration/
+       Folder: <skills-dir>/postgres-migration/
        Files:
        - SKILL.md (~70 lines): workflow + when to use which idiom
        - REFERENCE.md: full SQL idiom catalog with examples
@@ -167,7 +167,7 @@ Skill: [Step 1 — Requirements gathering]
        (Drafts and writes files)
 
        [Step 3 — Review checklist passes]
-       Skill ready at ~/.claude/skills/postgres-migration/.
+       Skill ready at <skills-dir>/postgres-migration/.
 ```
 
 The split is justified: scripts for deterministic operations, REFERENCE.md for the catalog, SKILL.md as the entry point.

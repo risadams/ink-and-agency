@@ -13,7 +13,6 @@ Invoke this skill by:
 - Saying any of these in chat:
   - "daily briefing"
   - "morning briefing"
-  - "daily standup prep"
 - Running the slash command: `/daily-briefing`
 
 ## What it does
@@ -85,7 +84,7 @@ Skill: Created tentative meeting draft 1:30-2:00 PM "Prep — Atlas
 What this skill will NOT do, or what to avoid:
 
 - ❌ **Mark emails read or modify Outlook state.** Read-only against Outlook. The triage is for your eyes; the actions are yours to take.
-- ❌ **Overwrite an existing daily note silently.** If today's note already exists, the skill asks: overwrite, append a new section (e.g., "Afternoon update — 14:30"), or skip.
+- ❌ **Overwrite an existing daily note silently.** If today's note already exists, the skill asks: overwrite, append a new section (e.g., "Afternoon update — 14:30"), or skip. The one exception is a run from `/good-morning`, which overwrites in place because invoking it is consent.
 - ❌ **Create calendar blocks without approval.** Focus-block proposals are presented; each requires explicit approval before a draft is created.
 - ❌ **Run on a stale Outlook MCP.** If the Outlook MCP isn't responsive, the skill stops and tells you. Better to know the briefing wasn't generated than to receive a fabricated one.
 
@@ -182,10 +181,10 @@ Key constraints:
 
 - **Read-only against Outlook.** Calendar drafts only on user approval.
 - **Vault writes scoped to `📅/`** — never modifies other vault folders.
-- **Never overwrite a daily note silently.** Always confirm.
+- **Never overwrite a daily note silently.** Always confirm — except under `/good-morning`, which overwrites in place by design.
 - **Auto-managed region only on weekly/monthly notes.** Preserves user content outside markers.
 - **Wikilinks only when targets exist** — broken links pollute the graph.
-- **Pittsburgh local time** for all date math (America/New_York).
+- **Local time** for all date math: `{{timezone}}` (recorded, else the machine's zone — see [CONFIG.md](../CONFIG.md)).
 - **Privacy guard** — emails with subjects containing "confidential", "personal", "HR", or "legal" surface as "private email from <sender>" only.
 
 ## FAQ

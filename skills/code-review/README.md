@@ -83,6 +83,7 @@ Skill: Fixed point main resolves; 4 commits, non-empty diff. Spec: PRJ-1490
 
 - **[implement](../implement/)** — runs this as its review phase (skippable for prototypes).
 - **[tdd](../tdd/)** — the build loop that precedes review; refactoring flagged here happens after green.
+- **[pr-draft](../pr-draft/)** — once the review is clean, draft the PR/MR description from the same branch.
 - **`mr-review`** / **`mr-gatekeep`** — the post-MR counterparts (private skills) for a posted GitLab MR.
 
 ## Files

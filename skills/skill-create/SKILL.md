@@ -21,7 +21,7 @@ For the *mechanics* of assembling a skill, follow the process below. For the *pr
 
 2. **Draft the skill** - create:
    - SKILL.md with concise instructions (apply the information-hierarchy and leading-word guidance in [WRITING-SKILLS.md](WRITING-SKILLS.md))
-   - Additional reference files if content exceeds 500 lines
+   - Additional reference files if SKILL.md would exceed 100 lines
    - Utility scripts if deterministic operations needed
 
 3. **Review with user** - present draft and ask:

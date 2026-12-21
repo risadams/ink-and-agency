@@ -5,7 +5,7 @@ fixes skill discovery at the immediate children of `skills/`. Categories are a b
 declared in each skill's `category:` frontmatter field, not a folder path, so recategorizing
 a skill moves nothing and breaks no links.
 
-**80 skills across 9 categories**, plus the featured [`clarity-council`](clarity-council/) skill.
+**83 skills across 9 categories**, plus the featured [`clarity-council`](clarity-council/) skill.
 
 > **Featured:** [`clarity-council`](clarity-council/) carries `category: featured` — it's the
 > multi-perspective engine many other skills delegate to. Its 31 decision lenses, the aliases for
@@ -40,12 +40,13 @@ Understand, review, debug, and build a codebase (the implement/tdd loop).
 - [`implement`](implement/) — Build a piece of work (ticket, spec, or free-form request) through a tunable pipeline — test-first, verify, review, and track — where every phase c...
 - [`tdd`](tdd/) — Test-driven development — the red → green loop and the rules that make its tests worth keeping.
 
-## Developer Experience &nbsp;`developer-experience` (5)
+## Developer Experience &nbsp;`developer-experience` (6)
 
 Git workflow, READMEs, assets, and procedure wizards.
 
 - [`branch-rebase`](branch-rebase/) — Safely rebase the current branch onto its upstream target, auto-resolving trivial conflicts and prompting for complex ones.
 - [`branch-resolve-conflicts`](branch-resolve-conflicts/) — Use when a git merge or rebase hits complex conflicts, or the user says "resolve conflicts" / "fix merge conflicts".
+- [`pr-draft`](pr-draft/) — Draft a pull request or merge request description from the branch diff and its ticket.
 - [`readme-generator`](readme-generator/) — Write, overhaul, or review a project README that is accurate to the repository and readable by a human.
 - [`visual-asset-generator`](visual-asset-generator/) — Use when you need to generate production-ready visual assets for a project — app icons, favicons, OG images, logos, wordmarks, or social media images.
 - [`wizard`](wizard/) — Generate an interactive bash wizard that walks a human step by step through a manual procedure.
@@ -69,7 +70,7 @@ Neurodivergent-friendly executive-function support.
 - [`time-reality-check`](time-reality-check/) — Counter time blindness with a calibrated estimate that accounts for setup, interruptions, and re-entry.
 - [`wait-what`](wait-what/) — Stop — that last message didn't land.
 
-## Meta-Orchestration &nbsp;`meta-orchestration` (11)
+## Meta-Orchestration &nbsp;`meta-orchestration` (12)
 
 Planning, handoff, research, teaching, and the plan-to-spec-to-tickets pipeline.
 
@@ -80,6 +81,7 @@ Planning, handoff, research, teaching, and the plan-to-spec-to-tickets pipeline.
 - [`plan-to-tickets`](plan-to-tickets/) — Break a spec, plan, or the current conversation into a local, numbered, spec-kit-style task list of tracer-bullet vertical slices with explicit dep...
 - [`prototype`](prototype/) — Build a throwaway prototype to answer a design question.
 - [`research`](research/) — Investigate a question against high-trust primary sources and capture the findings as a Markdown file in the repo.
+- [`skill-audit`](skill-audit/) — Audit a skill pack as one system: calls that don't resolve, contradictions between skills, drifted copies.
 - [`skill-create`](skill-create/) — Create new agent skills with proper structure, progressive disclosure, and bundled resources.
 - [`teach`](teach/) — Teach the user a new skill or concept, within this workspace.
 - [`work-plan`](work-plan/) — Plan a huge chunk of work — more than one agent session can hold — as a shared map of decision tickets on your issue tracker, and resolve them one...
@@ -111,13 +113,14 @@ Research, decision support, and idea work.
 - [`idea-generate`](idea-generate/) — Helps users generate, refine, and stress-test ideas from loose topics.
 - [`which-skill`](which-skill/) — Router over this pack's skills and flows.
 
-## Scrum & Sprint &nbsp;`scrum-sprint` (6)
+## Scrum & Sprint &nbsp;`scrum-sprint` (7)
 
-The Scrum ceremony chain — snapshot, plan, standup, review.
+The Scrum ceremony chain — snapshot, plan, standup, review, retro.
 
 - [`daily-standup-prep`](daily-standup-prep/) — Generate a per-team standup report from recent Jira, GitLab, Confluence, and Git activity, written into the Obsidian vault.
 - [`good-morning`](good-morning/) — Morning kickoff wrapper running sprint-snapshot, daily-standup-prep, and daily-briefing in order; idempotent on same-day re-runs.
 - [`sprint-plan`](sprint-plan/) — Convert the start-of-sprint canvas into a planning report — committed scope, capacity vs commitment, WIP-saturation risk, observations, risks.
+- [`sprint-retro`](sprint-retro/) — Prepare a sprint retrospective from the sprint's data: discussion prompts and last retro's follow-through.
 - [`sprint-review`](sprint-review/) — End-of-sprint stakeholder report comparing the sprint's start and end canvases, fitted to the standard Scrum Master template.
 - [`sprint-snapshot`](sprint-snapshot/) — Capture a point-in-time snapshot of a scrum team's sprint board into the Obsidian vault.
 - [`sprint-sos-report`](sprint-sos-report/) — Weekly scrum-of-scrums report comparing two sprint snapshots — findings, observations, trouble areas, trends.

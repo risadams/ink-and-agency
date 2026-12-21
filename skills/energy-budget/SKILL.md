@@ -3,9 +3,10 @@ name: energy-budget
 category: exec-function
 codex-short-description: "Score today's calendar load, flag burnout risk, suggest what to drop or defer"
 description: >
-  Score today's load (meetings, sensory demand, social events, deep work), flag burnout
-  risk, and suggest what to drop or defer. Use when the user says "energy budget", "spoon
-  check", "am I overcommitted", "what should I drop", or invokes /energy-budget.
+  Score today's calendar load, flag burnout risk, and suggest what to drop or defer. Use
+  when the user says "energy budget", "spoon check", "am I overcommitted", "what should I
+  drop", or invokes /energy-budget. Weighs meetings, sensory demand, social events, and
+  deep work.
 version: 1.0.0
 license: MIT
 compatibility: claude-code codex opencode

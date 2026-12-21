@@ -3,9 +3,10 @@ name: hyperfocus-exit
 category: exec-function
 codex-short-description: "Park a deep session before an interrupt, so re-entry is cheap instead of impossible"
 description: >
-  Park a deep work session before an interruption — capture what is only in your head, write
-  a park file, drop a breadcrumb at the cursor. Use when the user says "I have to stop",
-  "meeting in 10", "park this", "save my place", or invokes /hyperfocus-exit.
+  Park a deep work session before an interruption so re-entry is cheap. Use when the user
+  says "I have to stop", "meeting in 10", "park this", "save my place", or invokes
+  /hyperfocus-exit. Captures what is only in your head, writes a park file, drops a
+  breadcrumb at the cursor.
 version: 1.0.0
 license: MIT
 compatibility: claude-code codex opencode

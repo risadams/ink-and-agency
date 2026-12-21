@@ -254,7 +254,9 @@ $manifestObj = [ordered]@{
     license     = $claudeManifest.license
     keywords    = @($claudeManifest.keywords)
     extensions  = [ordered]@{
-        'com.openai.codex' = [ordered]@{
+        # OpenAI reads only extensions["com.openai"] in a portable manifest
+        # (developers.openai.com/plugins/build/plugins); com.openai.codex is not a key it documents.
+        'com.openai' = [ordered]@{
             interface = [ordered]@{
                 displayName      = 'Ink and Agency'
                 shortDescription = 'Writing, sprint, codebase, and decision-support skills plus a decision council.'

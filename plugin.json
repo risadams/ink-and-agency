@@ -20,7 +20,7 @@
     "neurodivergent"
   ],
   "extensions": {
-    "com.openai.codex": {
+    "com.openai": {
       "interface": {
         "displayName": "Ink and Agency",
         "shortDescription": "Writing, sprint, codebase, and decision-support skills plus a decision council.",

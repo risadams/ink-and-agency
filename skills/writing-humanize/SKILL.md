@@ -3,9 +3,10 @@ name: writing-humanize
 category: writing
 version: 2.6.0
 description: >
-  Remove signs of AI-generated writing — inflated symbolism, promotional language, vague
-  attributions, em dash overuse, rule of three, AI vocabulary, negative parallelisms,
-  filler. Use when editing or reviewing text to make it read as human-written.
+  Remove signs of AI-generated writing from text. Use when editing or reviewing text to
+  make it read as human-written. Targets inflated symbolism, promotional language, vague
+  attributions, em dash overuse, rule of three, AI vocabulary, negative parallelisms, and
+  filler.
 codex-short-description: "Remove signs of AI-generated writing from text"
 license: MIT
 compatibility: claude-code codex opencode

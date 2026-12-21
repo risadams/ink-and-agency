@@ -98,10 +98,10 @@ Deliver:
 
 ## Works well with
 
-- Pair with **product-manager** for idea evaluation
-- Follow up with **ux-researcher** to run validation experiments
-- Use before **sprint-planning** to ensure stories are built on validated assumptions
-- Combine with **concept-testing** for experiment design
+- Pair with the **product-manager** lens (via `clarity-council`) for idea evaluation
+- Follow up with the **ux-researcher** lens (via `clarity-council`) to design validation experiments
+- Use before **sprint-plan** to ensure committed stories rest on validated assumptions
+- Combine with **ab-test-analysis** to read the results of the experiments it suggests
 
 <!-- self-evolve:start -->
 ## Self-Evolve Loop

@@ -14,7 +14,7 @@ Skip entirely if `IncludeSprintPulse` is off — substitute empty strings for th
 
   **Burn-up chart contract** (must be followed verbatim; no creative reinterpretation):
 
-  1. **Determine actual data points.** From the JSONL trend rows, build a list `samples = [(day_n, scope_points, done_points), …]` where `day_n` is integer days since `StartDate` (Pittsburgh local, `day_0 = StartDate`), `scope_points = totals.points`, `done_points = by_status.done.points`. Sort by `day_n`. De-duplicate by `day_n` keeping the latest `snapshot_at` per row.
+  1. **Determine actual data points.** From the JSONL trend rows, build a list `samples = [(day_n, scope_points, done_points), …]` where `day_n` is integer days since `StartDate` (`{{timezone}}` local, `day_0 = StartDate`), `scope_points = totals.points`, `done_points = by_status.done.points`. Sort by `day_n`. De-duplicate by `day_n` keeping the latest `snapshot_at` per row.
   2. **Build the x-axis.** Full sprint range — `x_axis = list(range(0, sprint_length_days + 1))` where `sprint_length_days = (EndDate - StartDate).days`. The x-axis always spans day 0 → day `sprint_length_days`, regardless of how far into the sprint we are.
   3. **Build the actual scope series.** For each `day_n` in `x_axis`:
      - If `day_n ≤ today_n` AND a sample exists for `day_n`: use the sample's `scope_points`.

@@ -17,6 +17,13 @@
       - description length bounds (>= 10 error, > 800 warn, > 1024 error)
       - description carries trigger phrasing (use when / when user / triggers on)
         so auto-invocation fires reliably (warn; skipped for user-invoked skills)
+      - description trigger phrasing starts within the first 120 chars, so hosts
+        that shorten descriptions in their skill listing keep it (warn)
+      - body references, across every .md in a skill folder and skills/*.md:
+        relative links resolve, `/name` and "invoke `name`" name a real skill
+        (or a listed private/non-skill name), no skill invokes a user-invoked
+        skill, no {{placeholder}} is left unfilled (errors); no machine-specific
+        absolute paths (warn)
       - description first sentence fits the Codex picker label (<= 90 chars) or a
         codex-short-description override is supplied (warn)
       - allowed-tools: core tools spelled correctly; anything else (MCP/custom)
@@ -59,6 +66,26 @@ $ValidCategories = @(
     'business-product', 'codebase-build', 'developer-experience',
     'exec-function', 'meta-orchestration', 'obsidian',
     'research-analysis', 'scrum-sprint', 'writing', 'featured'
+)
+
+$TriggerPattern = '(?i)\buse (this skill )?(when|for|to|before|after|if)\b|\bwhen (the )?user\b|\btriggers? on\b|\bwhen you\b'
+$TriggerStartMax = 120
+
+# Names that appear as `/name` or "invoke `name`" in skill text but are not
+# skills of this pack. Anything else that looks like a skill reference must
+# resolve to a skill folder, or lint fails. Add to these lists deliberately.
+$PrivateSkills = @(
+    # private skills (skills/CLAUDE.md: they live in _private/, gitignored);
+    # public text must mark them "private" or "if installed"
+    'mr-review', 'mr-gatekeep', 'mr-draft', 'issue-create', 'issue-backlog-prioritize'
+)
+$NotSkills = @(
+    # host commands, paths, routes and placeholders written in slash form
+    'loop', 'run', 'tmp', 'task', 'settings', 'empty', 'skill-name',
+    # other people's commands, quoted for contrast (wait-what/README.md)
+    'tldr', 'no-fluff', 'talk-normal',
+    # retired agent, named in clarity-council/README.md's history
+    'council-multi-persona'
 )
 
 $errors = @()
@@ -129,6 +156,7 @@ foreach ($n in $nested) {
 }
 $allSkillNames = @{}
 foreach ($d in $skillDirs) { $allSkillNames[$d.Name] = $true }
+$userOnlySkills = @{}
 
 Write-Host "Linting skills collection ($($skillDirs.Count) skills)..." -ForegroundColor Cyan
 Write-Host ""
@@ -147,6 +175,7 @@ foreach ($dir in $skillDirs) {
     if (-not $fm['name']) { continue }
 
     $name = $fm['name']
+    if ($fm['disable-model-invocation'] -eq 'true') { $userOnlySkills[$folder] = $true }
     # name format
     if ($name -notmatch '^[a-z0-9]([a-z0-9.\-]{0,62}[a-z0-9])?$') {
         Add-Error "$folder : Invalid name format '$name' (lowercase kebab-case)"
@@ -175,8 +204,19 @@ foreach ($dir in $skillDirs) {
 
         # trigger phrasing drives auto-invocation; user-invoked skills are exempt
         $userInvoked = $fm['disable-model-invocation'] -eq 'true'
-        if (-not $userInvoked -and $desc -notmatch '(?i)\buse (this skill )?(when|for|to|before|after|if)\b|\bwhen (the )?user\b|\btriggers? on\b|\bwhen you\b|\binvoke') {
+        if (-not $userInvoked -and $desc -notmatch ($TriggerPattern + '|\binvoke')) {
             Add-Warning "$folder : Description lacks trigger phrasing ('Use when ...') - weakens auto-invocation"
+        }
+
+        # Hosts with many skills installed shorten each description in the
+        # listing the model routes on, cutting it somewhere past ~150 chars.
+        # Trigger phrasing that starts later than $TriggerStartMax is cut off
+        # with it, so put the distinguishing words first.
+        if (-not $userInvoked) {
+            $tm = [regex]::Match($desc, $TriggerPattern)
+            if ($tm.Success -and $tm.Index -gt $TriggerStartMax) {
+                Add-Warning "$folder : Trigger phrasing starts at char $($tm.Index) (> $TriggerStartMax); hosts that shorten descriptions cut it off - lead with what the skill does in a few words, then the triggers"
+            }
         }
 
         # Codex picker label is the first sentence trimmed to ~90 chars; warn when
@@ -232,8 +272,22 @@ foreach ($dir in $skillDirs) {
         Add-Error "$folder : invalid self-evolve '$($fm['self-evolve'])' (must be true or false)"
     }
 
-    # --- body hygiene (skills-only pack: no subagent-era orchestration prose) --
+    # --- folded description lines must not end in a hyphen ---------------------
+    # YAML joins folded (>) lines with a space, so "/branch-" + "rebase" becomes
+    # "/branch- rebase": a name no host can invoke. Wrap at a space instead.
     $body = Get-Content -Path $skillMd -Raw
+    if ($body -match '^---\s*\r?\n([\s\S]*?)\r?\n---') {
+        $inDesc = $false
+        foreach ($l in ($matches[1] -split '\r?\n')) {
+            if ($l -match '^description:\s*>') { $inDesc = $true; continue }
+            if ($inDesc -and $l -match '^\S') { $inDesc = $false }
+            if ($inDesc -and $l -match '[A-Za-z0-9/]-\s*$') {
+                Add-Error "$folder : folded description line ends in '-' - YAML joins it with a space ('$($l.Trim())'); wrap at a space instead"
+            }
+        }
+    }
+
+    # --- body hygiene (skills-only pack: no subagent-era orchestration prose) --
     $staleHits = @()
     if ($body -match '(?im)^\s*When invoked:') { $staleHits += 'When invoked:' }
     if ($body -match '(?i)Query context manager') { $staleHits += 'Query context manager' }
@@ -275,6 +329,79 @@ foreach ($dir in $skillDirs) {
 
     Add-Ok "$folder : Valid"
     $validSkills += $folder
+}
+
+# --- Body references --------------------------------------------------------
+# Frontmatter checks miss what breaks most often: text in a skill body that
+# points at something that does not exist. Scans every .md in each skill folder
+# (SKILL.md, README.md, sibling docs) plus the pack docs in skills/*.md.
+#   - relative markdown links must resolve (error)
+#   - `/name`, a fenced usage line starting /name, and "invoke/delegate to
+#     `name`" must name a skill, a $PrivateSkills entry or a $NotSkills entry (error)
+#   - one skill must not invoke or delegate to a user-invoked skill: the model
+#     cannot reach it - suggest the user run it instead (error)
+#   - {{placeholders}} left unfilled (XXX, TODO, TBD) (error)
+#   - absolute machine paths (drive letters, ~/.claude/skills/) (warn)
+$docFiles = @()
+foreach ($d in $skillDirs) {
+    $docFiles += @(Get-ChildItem -Path $d.FullName -Filter '*.md' -File)
+}
+$docFiles += @(Get-ChildItem -Path $SkillsPath -Filter '*.md' -File)
+
+foreach ($f in $docFiles) {
+    $owner = if ($f.Directory.FullName -eq (Resolve-Path $SkillsPath).Path) { '' } else { $f.Directory.Name }
+    $label = if ($owner) { "$owner/$($f.Name)" } else { $f.Name }
+    $lines = @((Get-Content -Path $f.FullName -Raw) -split '\r?\n')
+    $inFence = $false
+    $inTemplate = $false
+    for ($i = 0; $i -lt $lines.Count; $i++) {
+        $line = $lines[$i]
+        $at = "$label`:$($i + 1)"
+        if ($line -match '^\s*(```|~~~)') { $inFence = -not $inFence; continue }
+        if ($line -match '^\s*<([a-z-]+-template)>\s*$') { $inTemplate = $true; continue }
+        if ($line -match '^\s*</([a-z-]+-template)>\s*$') { $inTemplate = $false; continue }
+
+        $names = @()
+        if ($inFence) {
+            if ($line -match '^\s*/([a-z][a-z0-9-]+)\b') { $names += $matches[1] }
+        }
+        else {
+            foreach ($m in [regex]::Matches($line, '`/([a-z][a-z0-9-]*)(?=[`\s])')) { $names += $m.Groups[1].Value }
+        }
+        foreach ($m in [regex]::Matches($line, '(?i)\b(invoke[sd]?|delegate to)\s+(the\s+)?\*{0,2}`/?([a-z][a-z0-9-]+)`')) {
+            $target = $m.Groups[3].Value
+            $names += $target
+            if ($userOnlySkills.ContainsKey($target) -and $owner -ne $target) {
+                Add-Error "$at : invokes user-invoked skill '$target' - the model cannot reach it; suggest the user run /$target instead"
+            }
+        }
+        foreach ($n in ($names | Select-Object -Unique)) {
+            if (-not $allSkillNames.ContainsKey($n) -and $n -notin $PrivateSkills -and $n -notin $NotSkills) {
+                Add-Error "$at : '$n' is not a skill in this pack (fix the name, or add it to `$PrivateSkills/`$NotSkills in lint-skills.ps1)"
+            }
+        }
+
+        foreach ($m in [regex]::Matches($line, '\{\{([^{}]*?)\}\}')) {
+            if ($m.Groups[1].Value -cmatch 'X{3,}|\bTODO\b|\bTBD\b') {
+                Add-Error "$at : unfilled placeholder '$($m.Value)'"
+            }
+        }
+
+        if (-not $inFence -and -not $inTemplate) {
+            $prose = $line -replace '`[^`]*`', ''
+            foreach ($m in [regex]::Matches($prose, '\[[^\]]*\]\(([^)\s]+)\)')) {
+                $target = $m.Groups[1].Value
+                if ($target -match '^(https?:|mailto:|#)' -or $target -match '[{<]' -or $target -eq 'url') { continue }
+                $path = Join-Path $f.Directory.FullName (($target -split '#')[0])
+                if (-not (Test-Path -LiteralPath $path)) { Add-Error "$at : link target '$target' does not exist" }
+            }
+        }
+
+        foreach ($m in [regex]::Matches($line, '(?<![A-Za-z])[A-Za-z]:\\[^\s`|)"]*|~/\.claude/skills/[^\s`]*')) {
+            if ($m.Value -match '[<{]|\\you\\|\\my-') { continue }
+            Add-Warning "$at : machine-specific path '$($m.Value)' - use a placeholder or a path relative to the skill folder"
+        }
+    }
 }
 
 # --- Agent Plugins 1.0.0 manifest conformance -----------------------------

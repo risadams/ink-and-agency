@@ -2,10 +2,10 @@
 name: branch-rebase
 category: developer-experience
 description: >
-  Safely rebase the current branch onto its upstream target, auto-resolving trivial
-  conflicts and prompting for complex ones. Use when the user says "rebase", "rebase onto
-  main", "update my branch", "sync with baseline", "catch up with main", or invokes /branch-
-  rebase.
+  Rebase the current branch onto its upstream target, auto-resolving trivial conflicts.
+  Use when the user says "rebase", "rebase onto main", "update my branch", "sync with
+  baseline", "catch up with main", or invokes /branch-rebase. Complex conflicts go to the
+  user or to branch-resolve-conflicts.
 codex-short-description: "Safely rebase the current branch onto its upstream target, auto-resolving trivial conflicts"
 related-skills:
   - branch-resolve-conflicts
@@ -21,7 +21,7 @@ Rebase the current feature branch onto its upstream target with automatic resolu
 ## Invocation
 
 ```
-/rebase-branch [target]
+/branch-rebase [target]
 ```
 
 - `target` — branch to rebase onto. Defaults to the first of `baseline`, `main`, `master` that exists.
@@ -95,8 +95,8 @@ If the rebase completes cleanly, skip to step 7.
 ### 6. Resolve conflicts
 
 If the rebase stops with conflicts, read [CONFLICTS.md](CONFLICTS.md): version-only and
-different-version changelog conflicts auto-resolve; everything else goes to `/branch-resolve-conflicts`
-(or `git rebase --abort` if the user prefers). Repeat for each conflicting commit.
+different-version changelog conflicts auto-resolve; everything else goes to `/branch-resolve-conflicts`.
+Offer `git rebase --abort` only as a last resort, and run it only once the user agrees. Repeat for each conflicting commit.
 
 ### 7. Post-rebase version bump and changelog
 
@@ -129,7 +129,7 @@ List any files that were auto-resolved during conflict resolution so the user ca
 - **Never use `--force`.** Only suggest `--force-with-lease` in the final message.
 - **Never amend or squash** commits during this workflow.
 - If anything unexpected happens (network errors, lock files, hook failures), stop and report rather than retrying destructively.
-- Prefer `git rebase --abort` over leaving the repo in a broken state.
+- If the rebase cannot be completed, stop and ask the user before running `git rebase --abort`; never leave the repo in a broken state silently.
 
 > **Host portability:** tool names in this skill follow Claude Code conventions; on other hosts (Codex, opencode) map them by intent — see [PORTABILITY.md](../PORTABILITY.md).
 

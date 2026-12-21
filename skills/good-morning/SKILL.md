@@ -2,9 +2,9 @@
 name: good-morning
 category: scrum-sprint
 description: >
-  Morning kickoff wrapper running sprint-snapshot, daily-standup-prep, and daily-briefing in
-  order; idempotent on same-day re-runs. Use when the user says "good morning", "morning
-  routine", "kick off my day", "start my day", or invokes /good-morning.
+  Morning kickoff: sprint snapshot, standup prep, and daily briefing in order. Use when
+  the user says "good morning", "morning routine", "kick off my day", "start my day", or
+  invokes /good-morning. Idempotent on same-day re-runs.
 codex-short-description: "Morning kickoff: sprint snapshot, standup prep, and daily briefing in order"
 related-skills:
   - sprint-snapshot
@@ -40,8 +40,8 @@ Any extra args (team names, `--inc`, `--sprint`, `--days`, etc.) are forwarded t
 ```text
 - [ ] Phase 1:   sprint-snapshot --phase daily            (Jira → vault canvas + md + jsonl)
 - [ ] Phase 1.5: team-calendar OOO digest                 (Confluence ICS → who's out this window)
-- [ ] Phase 2:   daily-standup-prep --include-sprint-pulse (per-team standup report + burndown)
-- [ ] Phase 3:   daily-briefing --no-focus-blocks         (Outlook 24h recap + today's schedule)
+- [ ] Phase 2:   daily-standup-prep                       (per-team standup report + burndown; sprint pulse is on by default)
+- [ ] Phase 3:   daily-briefing, report only              (Outlook 24h recap + today's schedule; no focus blocks)
 - [ ] Phase 4:   One-line summary of artifacts written
 ```
 
@@ -65,16 +65,16 @@ If sprint-snapshot fails (Jira down, roster missing), surface the error and **ab
 
 ### Phase 1.5 — Team-calendar OOO digest
 
-Fetch the team's Confluence Team Calendar (PTO / OOO / Travel / Holiday) and build a short digest of who's out during the briefing window. This is the canonical out-of-office source — without it, vacations are only caught by chance from an email (e.g. John Doe's 6/23–6/29 PTO was missed by the schedule view and only surfaced via a manual status email). The digest flows into **both** Phase 2 (capacity/coverage) and Phase 3 (FYIs).
+Fetch the team's Confluence Team Calendar (PTO / OOO / Travel / Holiday) and build a short digest of who's out during the briefing window. This is the canonical out-of-office source — without it, vacations are only caught by chance from an email. The digest flows into **both** Phase 2 (capacity/coverage) and Phase 3 (FYIs).
 
-**Resolve the ICS URL** from memory: read `reference_team_calendar_ics.md` and take the `**Team Calendar ICS URL:**` line. If the memory is missing, skip this phase with a one-line warning in the Phase 4 summary (`⚠ Phase 1.5 skipped: no team-calendar ICS configured — add reference_team_calendar_ics.md`) — do **not** prompt or abort; the wrapper still produces all artifacts without it.
+**Resolve the ICS URL** as [CONFIG.md](../CONFIG.md) describes: read `reference_team_calendar_ics.md` and take the `**Team Calendar ICS URL:**` line. If the memory is missing, skip this phase with a one-line warning in the Phase 4 summary (`⚠ Phase 1.5 skipped: no team-calendar ICS configured — add reference_team_calendar_ics.md`) — do **not** prompt or abort; the wrapper still produces all artifacts without it.
 
 **Fetch + parse** with a single Bash call (read-only; never write the ICS into the vault). Save the feed to a scratch path under an allowed working dir (`C:/temp/teamcal.ics`), then parse with Python (`PYTHONIOENCODING=utf-8`). Parsing rules — these are load-bearing, get them wrong and the digest lies:
 
 - **Unfold continuations first** — `re.sub(r'\n[ \t]', '', text)` after normalising `\r\n`→`\n`. Confluence wraps long lines.
 - **All-day events; `DTEND` is EXCLUSIVE** (RFC5545). Subtract one day from `DTEND` for the human "last day out" — `DTSTART 20260629 / DTEND 20260704` = out **through 7/3**, back 7/4. Getting this wrong reports people back a day early.
-- **Window filter:** keep events where `start <= horizon AND end_exclusive > today` (Pittsburgh local). Horizon = the current sprint's `end_date` from `_sprint.md` if available, else `today + 10 days`.
-- **Attribute via the `CN=` field, NOT `SUMMARY`.** This is the load-bearing parsing fact: Confluence PTO events almost always have a bare `SUMMARY:PTO` and carry the person's name in the `ORGANIZER`/`ATTENDEE` line as `CN="Last, First"` (e.g. `ORGANIZER;X-CONFLUENCE-USER-KEY=...;CN="Doe, John";...`). Extract `CN="([^"]+)"` and match **last name AND first name** against the team roster CSV (`{{rosters_dir}}/<Team>.csv`). Matching only `SUMMARY` finds nobody — that was the bug that let John Doe's PTO go unsurfaced. Fall back to `SUMMARY` text only for the rare events that *do* name a person there (`Parrott - PTO`). Split into **attributed** (CN or summary matched a roster member) and **unattributed** (no roster match — counted as "N other platform-org entries", never invented into a roster name).
+- **Window filter:** keep events where `start <= horizon AND end_exclusive > today` (`{{timezone}}` local — recorded timezone, else the machine's; see [CONFIG.md](../CONFIG.md)). Horizon = the current sprint's `end_date` from `_sprint.md` if available, else `today + 10 days`.
+- **Attribute via the `CN=` field, NOT `SUMMARY`.** This is the load-bearing parsing fact: Confluence PTO events almost always have a bare `SUMMARY:PTO` and carry the person's name in the `ORGANIZER`/`ATTENDEE` line as `CN="Last, First"` (e.g. `ORGANIZER;X-CONFLUENCE-USER-KEY=...;CN="Doe, John";...`). Extract `CN="([^"]+)"` and match **last name AND first name** against the team roster CSV (`{{rosters_dir}}/<Team>.csv`). Matching only `SUMMARY` finds nobody. Fall back to `SUMMARY` text only for the rare events that *do* name a person there (`Roe - PTO`). Split into **attributed** (CN or summary matched a roster member) and **unattributed** (no roster match — counted as "N other platform-org entries", never invented into a roster name).
 - **Merge adjacent same-person ranges.** One person often has several back-to-back PTO VEVENTs (e.g. 6/22–6/26 + 6/29–7/3). Collapse contiguous/overlapping ranges per person so the digest reads "John Doe PTO 6/22 → 7/3" rather than two fragments — otherwise the "last day out" understates the absence.
 - **Category** comes from `CATEGORIES` (`PTO`, `Holiday`, `Travel`, `Conference`, `Appointment`, `Work Schedule`). Holidays apply to everyone; treat separately from individual PTO.
 
@@ -99,11 +99,11 @@ If daily-standup-prep partially fails (e.g. GitLab unreachable), let it produce 
 
 Invoke via `Skill`: `daily-briefing`. Phase 3 must produce **all three artifacts**:
 
-1. **Daily report** — `{{vault_root}}\📅\YYYY\MM\YYYY-MM-DDD.md` (daily-briefing step 4)
-2. **Weekly rollup** — `{{vault_root}}\📅\YYYY\MM\YYYY-W{NN}.md` (daily-briefing step 5)
-3. **Monthly rollup** — `{{vault_root}}\📅\YYYY\YYYY-M{MM}.md` (daily-briefing step 6)
+1. **Daily report** — `{{vault_root}}\📅\YYYY\MM\YYYY-MM-DDD.md` (daily-briefing: *Render the report and save to vault*)
+2. **Weekly rollup** — `{{vault_root}}\📅\YYYY\MM\YYYY-W{NN}.md` (daily-briefing: *Update the weekly rollup note*)
+3. **Monthly rollup** — `{{vault_root}}\📅\YYYY\YYYY-M{MM}.md` (daily-briefing: *Update the monthly rollup note*)
 
-**Skip step 9 (focus-block proposal) entirely.** Tell the sub-skill: *"/good-morning is the caller — run steps 1 through 6 (daily report + weekly rollup + monthly rollup). Skip step 9 (focus blocks). Do NOT propose calendar blocks, do NOT create any meeting drafts. Stop after the monthly rollup is written."*
+**Skip the focus-block proposal entirely.** Tell the sub-skill: *"/good-morning is the caller — run every workflow step up to and including 'Update the monthly rollup note' (daily report + weekly rollup + monthly rollup). Skip 'Propose focus blocks'. Do NOT propose calendar blocks, do NOT create any meeting drafts. Stop after the monthly rollup is written."*
 
 Same overwrite rule: if any of the three notes already exist for today, overwrite in place — no prompts.
 
@@ -114,14 +114,14 @@ Print one block summarising what was produced:
 ```text
 === Good morning — 2026-05-18 ===
 ✓ Snapshot:  [daily.canvas]  [daily.md]              (+1 trend row)
-✓ OOO:       John Doe (PTO→6/29), Parrott (PTO→6/23)   (2 out, +1 unattributed)
+✓ OOO:       Teammate A (PTO→5/22), Teammate B (PTO→5/20)   (2 out, +1 unattributed)
 ✓ Standup:   [Aurora 2026-05-D18.md]                 (burndown ↘ on-track)
 ✓ Briefing:  [2026-05-D18.md]  [2026-W20.md]  [2026-M05.md]  (12 unread, 4 meetings today)
 ```
 
 Use markdown links so the user can click straight into the vault. The `OOO:` line reflects the Phase 1.5 digest — if Phase 1.5 was skipped or the feed was unreachable, replace it with the `⚠ Phase 1.5 skipped: <reason>` line instead.
 
-**Then run the daily-note section-completeness check (belt-and-suspenders).** `daily-briefing`'s § "Pre-save section checklist" should guarantee these, but the chart silently vanished from 4 consecutive June 2026 notes before the checklist existed — so the wrapper re-verifies. `Read` today's daily note (`{{vault_root}}/📅/YYYY/MM/YYYY-MM-DDD.md`) and confirm it contains all four mandatory surfaces (see [[feedback_daily_note_mandatory_sections]]):
+**Then run the daily-note section-completeness check (belt-and-suspenders).** `daily-briefing`'s § "Pre-save section checklist" should guarantee these; the wrapper re-verifies because a missing chart is easy to miss. `Read` today's daily note (`{{vault_root}}/📅/YYYY/MM/YYYY-MM-DDD.md`) and confirm it contains all four mandatory surfaces:
 
 1. A `#### Day at a glance` Mermaid `gantt` block.
 2. A `#### Email triage at a glance` Mermaid `pie` block.
@@ -148,11 +148,11 @@ If any is missing, `Edit` it into the note in place (reconstruct the gantt from 
 
 This is a sanity net, not the primary classifier. If this step is consistently demoting >2 items per run, that's a signal that `daily-briefing/SKILL.md` § 3a needs to be tightened further.
 
-**Then run a personal-assistant pass.** Phase 3 (daily-briefing) was invoked with `--no-focus-blocks`, so the user never sees a focus-block proposal during `/good-morning`. To preserve the "what should I actually do next" signal without re-introducing calendar drafts, invoke `clarity-council` via `Skill` in single mode, persona pinned to `personal-assistant`. Pass:
+**Then run a personal-assistant pass.** Phase 3 (daily-briefing) was told to skip focus blocks, so the user never sees a focus-block proposal during `/good-morning`. To preserve the "what should I actually do next" signal without re-introducing calendar drafts, invoke `clarity-council` via `Skill` in single mode, persona pinned to `personal-assistant`. Pass:
 
 - **user_problem:** *"Given today's standup and briefing artifacts, what are the 3 most important next actions for the user?"*
 - **context:** the executive-summary bullets from the daily briefing (read from `{{vault_root}}/📅/YYYY/MM/YYYY-MM-DDD.md`), the burndown verdict from the standup report, and any impediments/blockers surfaced in Phase 2.
-- **desired_outcome:** *"A `## Next actions` block — 3 bullets max, each naming a concrete action, timing/deadline, and any dependency or follow-up. No calendar drafts (that's owned by `/daily-briefing` step 9 when invoked standalone)."*
+- **desired_outcome:** *"A `## Next actions` block — 3 bullets max, each naming a concrete action, timing/deadline, and any dependency or follow-up. No calendar drafts (that's owned by `/daily-briefing`'s *Propose focus blocks* step when invoked standalone)."*
 - **depth:** `brief`
 
 Append the persona's `## Next actions` block to the Phase 4 console output. This makes the wrapper output actionable in its own right rather than just an artifact-link manifest.
@@ -162,7 +162,7 @@ Append the persona's `## Next actions` block to the Phase 4 console output. This
 - **Sequential, never parallel.** Phase 2 reads Phase 1's JSONL; Phase 3 is independent but ordered last by design.
 - **Auto-continue between handoffs.** When one phase finishes, the next starts immediately. No pause, no acknowledgment prompt, no mid-flight summary. Only stop for a hard Phase-1 failure or a genuinely blocking sub-skill question the wrapper can't auto-answer.
 - **Idempotent.** Re-running on the same day overwrites today's artifacts in place. Never prompt — the user has already opted in by invoking /good-morning. The JSONL trend log is the only exception (append-only, by design).
-- **Phase 3 = three artifacts.** Daily report + weekly rollup + monthly rollup. All three. Skip only step 9 (focus blocks).
+- **Phase 3 = three artifacts.** Daily report + weekly rollup + monthly rollup. All three. Skip only the focus-block proposal.
 - **No focus blocks, no calendar drafts.** Phase 3 is report-only. Do not propose blocks, do not create meeting drafts.
 - **Forward, don't reinterpret.** Team names, `--inc`, `--sprint`, `--days`, etc. are passed through verbatim to whichever sub-skill recognises them. The wrapper doesn't validate them.
 - **Abort on Phase 1 failure.** A missing snapshot breaks Phase 2's burndown. Phases 2 and 3 may degrade gracefully; Phase 1 may not.

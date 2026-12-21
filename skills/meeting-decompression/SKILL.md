@@ -3,10 +3,10 @@ name: meeting-decompression
 category: exec-function
 codex-short-description: "Process a meeting dump: separate facts, action items, and social ambiguities"
 description: >
-  Process a meeting dump — separate facts from feelings, flag action items, sort social
-  ambiguities into worth-following-up vs noise. Use when the user says "meeting
-  decompression", "process this meeting", "what just happened", or invokes /meeting-
-  decompression.
+  Process a meeting dump: facts, feelings, action items, social ambiguities. Use when the
+  user says "meeting decompression", "process this meeting", "what just happened", or
+  invokes /meeting-decompression. Sorts social ambiguities into worth-following-up vs
+  noise.
 version: 1.0.0
 license: MIT
 compatibility: claude-code codex opencode

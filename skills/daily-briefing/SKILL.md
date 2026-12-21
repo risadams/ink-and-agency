@@ -1,7 +1,11 @@
 ---
 name: daily-briefing
 category: exec-function
-description: Personal daily briefing assistant. Pulls the last 24 hours of email and calendar from Outlook, summarizes today's schedule, surfaces open action items, and proposes focus blocks. Use when user says "daily briefing", "morning briefing", "daily standup prep", or invokes /daily-briefing.
+description: >
+  Daily briefing from Outlook: email and calendar recap, action items, focus blocks. Use
+  when user says "daily briefing", "morning briefing", or invokes /daily-briefing.
+  Summarizes today's schedule, surfaces open action items, saves the note to the vault,
+  and proposes focus blocks.
 allowed-tools:
   - mcp__outlook__outlook_get_inbox_emails
   - mcp__outlook__outlook_get_calendar_events
@@ -50,21 +54,18 @@ Personal daily briefing. Read-only by default for the report; calendar focus-blo
 
 The skill needs the **Obsidian vault root** to read prior notes and write new ones. It is referenced throughout this document as `{{vault_root}}` — never hardcode a path.
 
-Resolve `{{vault_root}}` once at the start of every run, in this order:
+Resolve `{{vault_root}}` and `{{timezone}}` once at the start of every run, as [CONFIG.md](../CONFIG.md) describes (vault key: `reference_obsidian_vault.md`, line `**Vault root:**`; timezone falls back to the machine's local zone without asking).
 
-1. **Loaded memory.** Scan the auto-loaded `MEMORY.md` index and any reference memories already in context for a `**Vault root:**` line (or equivalent key like `vault_root:` / `obsidian_vault:`). The canonical entry is `reference_obsidian_vault.md` — its first content line reads `**Vault root:** <absolute path>`. Use that path verbatim.
-2. **Memory file lookup.** If the index references a vault memory (e.g. `[Obsidian vault](reference_obsidian_vault.md)`) but the file isn't already loaded, `Read` it and extract the `**Vault root:**` value.
-3. **Prompt the user.** If neither of the above yields a path, ask via `AskUserQuestion`:
+1. **Look it up** in the host's persistent notes. Use the path verbatim.
+2. **Prompt the user.** If the lookup yields no path, ask via `AskUserQuestion`:
    *"I need your Obsidian vault root path to save the daily briefing. What's the absolute path? (e.g. `C:\Users\you\Documents\my-vault\`)"*
    Single-select with one option — `Other` lets the user type the path.
-4. **Persist the answer.** After receiving a user-provided path, save it to memory so future runs skip the prompt:
-   - If `reference_obsidian_vault.md` exists, `Read` it, update the `**Vault root:**` line, and `Write` it back.
-   - If it does not exist, create it with frontmatter (`name: obsidian-vault-root`, `type: reference`, short description) and a `**Vault root:**` body line, then add a one-line entry to `MEMORY.md`: `- [Obsidian vault root](reference_obsidian_vault.md) -- vault base path used by daily-briefing`.
-5. **Validate.** Verify `{{vault_root}}` exists with a single `Glob("{{vault_root}}/*")`. If empty or errors, surface the failure and re-prompt — do not write to a non-existent path.
+3. **Record the answer** under the same key so future runs skip the prompt (CONFIG.md step 3).
+4. **Validate.** Verify `{{vault_root}}` exists with a single `Glob("{{vault_root}}/*")`. If empty or errors, surface the failure and re-prompt — do not write to a non-existent path.
 
 After resolution, every path literal below uses `{{vault_root}}` as the prefix.
 
-**Daily note path:** `{{vault_root}}\📅\YYYY\MM\YYYY-MM-DDD.md` — Pittsburgh local date, with a literal `D` prefix on the **day component only** (e.g., `2026\05\2026-05-D05.md` for May 5, 2026).
+**Daily note path:** `{{vault_root}}\📅\YYYY\MM\YYYY-MM-DDD.md` — `{{timezone}}` local date, with a literal `D` prefix on the **day component only** (e.g., `2026\05\2026-05-D05.md` for May 5, 2026).
 
 **Weekly note path:** `{{vault_root}}\📅\YYYY\MM\YYYY-W{NN}.md` — ISO week-year and week number, month folder follows the week's Monday (e.g., `2026\05\2026-W19.md` for the week of May 4, 2026).
 
@@ -77,10 +78,10 @@ After resolution, every path literal below uses `{{vault_root}}` as the prefix.
 Find the most recent prior daily note so the window covers everything since the last run — gaps from weekends, alternating Fridays off, holidays, and vacations all collapse to a single catch-up briefing.
 
 1. `Glob("{{vault_root}}/📅/**/[0-9][0-9][0-9][0-9]-[0-9][0-9]-D[0-9][0-9].md")` — enumerate all daily notes.
-2. Parse the date from each filename (`YYYY-MM-DDD.md` → `YYYY-MM-DD`). Filter to dates **strictly before today** (Pittsburgh local).
+2. Parse the date from each filename (`YYYY-MM-DDD.md` → `YYYY-MM-DD`). Filter to dates **strictly before today** (`{{timezone}}` local).
 3. Pick the maximum (most recent) date — call it `last_run_date`.
 4. Compute `window_start`:
-   - **Default** — `last_run_date` at 06:00 America/New_York (right before that morning's briefing was generated).
+   - **Default** — `last_run_date` at 06:00 `{{timezone}}` (right before that morning's briefing was generated).
    - **No prior note found**, or the most recent note is older than **14 days** — fall back to 24h before now and tell the user "no recent prior note within 14 days; using 24h fallback window."
    - **Cap at 14 days** even if a prior note exists further back, to avoid blowing context. Warn the user when capping.
 5. Compute `gap_days = today - last_run_date`. If `gap_days > 1`, this is a **backfill briefing** — note that in the executive summary and label the email section with the actual date range.
@@ -179,7 +180,7 @@ Use [REPORT_TEMPLATE.md](REPORT_TEMPLATE.md). Lead with the executive summary (3
 
 **Mandatory: every surviving `- [ ]` item from `last_run_date` MUST be run through the phantom-carryover guard (below) BEFORE being rendered in today's note.** The carryover rule produces a *candidate list*; the phantom guard is the *filter* that decides which candidates survive. Skipping the phantom guard is the #1 cause of stale items re-spawning across weeks. Do not render any `- [ ]` carryover bullet that has not been age-scored and signal-checked.
 
-**Recently-closed dedup rule (applies to `New / from window`):** before adding a `- [ ]` bullet to today's `New / from window` subsection, check whether the same actionable item was completed in any of the last **7 daily notes**. This catches the case where the underlying state (an unanswered email, an open Outlook flag, a stale Jira watcher) still looks "open" to Outlook but the user actually closed the loop offline and marked the vault `[x]` — without this check the briefing keeps re-spawning the same item with louder emojis (see [[feedback_briefing_stale_action_dedup]]).
+**Recently-closed dedup rule (applies to `New / from window`):** before adding a `- [ ]` bullet to today's `New / from window` subsection, check whether the same actionable item was completed in any of the last **7 daily notes**. This catches the case where the underlying state (an unanswered email, an open Outlook flag, a stale Jira watcher) still looks "open" to Outlook but the user actually closed the loop offline and marked the vault `[x]` — without this check the briefing keeps re-spawning the same item with louder emojis.
 
 1. `Glob("{{vault_root}}/📅/**/[0-9][0-9][0-9][0-9]-[0-9][0-9]-D[0-9][0-9].md")`, filter to the **7 most recent dates strictly before today**.
 2. For each, `Read` the file and collect every `- [x]` line under `### ✅ Open Action Items` (both subsections).
@@ -194,7 +195,7 @@ Use [REPORT_TEMPLATE.md](REPORT_TEMPLATE.md). Lead with the executive summary (3
 
 **Action-item classifier (applies to BOTH `Carrying over` and `New / from window`):** before rendering ANY `- [ ]` bullet in this section, re-apply the verb test and addressed-to-user test from § 3a. The Open Action Items section is for things the user must *do* — not for state they should *know*. If the bullet is informational (status broadcast, OOO acknowledgment, FYI), move it to the Notes & Follow-ups section as a plain bullet (no checkbox).
 
-Concrete patterns to catch (these have all leaked through before):
+Concrete patterns to catch:
 
 - **"Reach out to [[@Person]] backups — OOO through M/DD"** — the user only reaches out *if* they need that person. Pure FYI. Render in Notes & Follow-ups as `[[@Person]] OOO through {{date}}; backups: [[@Backup1]], [[@Backup2]]`.
 - **"Read [meeting notes / newsletter / addendum]"** — only an action if a specific decision is pending or a question is directed at the user. Otherwise FYI.
@@ -247,7 +248,7 @@ If none of the above are true, **fresh signal is absent**. Do not stretch — th
 
 **Detect missing bases on every run:** `Glob` the three `.base` files at `📅/`. If any are missing, follow [PROMPTS-AND-EDGE-CASES.md](PROMPTS-AND-EDGE-CASES.md#missing-dashboard-bases) (ask, then create via `obsidian-bases`). `TODO.md` is user-managed — warn only.
 
-**⛔ Pre-save section checklist (run BEFORE writing the file).** The chart and team-link sections have silently vanished from real runs before (4 consecutive June 2026 notes lost the Mermaid chart; see [[feedback_daily_note_mandatory_sections]]). Before calling `Write`, confirm the assembled report body contains ALL of these — if any is missing, add it (render a minimal/placeholder version rather than skipping):
+**⛔ Pre-save section checklist (run BEFORE writing the file).** The chart and team-link sections are easy to drop without noticing. Before calling `Write`, confirm the assembled report body contains ALL of these — if any is missing, add it (render a minimal/placeholder version rather than skipping):
 
 1. `#### Day at a glance` with a ` ```mermaid ` `gantt` block.
 2. `#### Email triage at a glance` with a ` ```mermaid ` `pie` block.
@@ -258,10 +259,10 @@ A plain-bullet schedule table does NOT satisfy #1 — the gantt is required in a
 
 **Save to vault:**
 
-1. Compute Pittsburgh date: `YYYY`, `MM`, `YYYY-MM-DD`.
+1. Compute the `{{timezone}}` date: `YYYY`, `MM`, `YYYY-MM-DD`.
 2. Create folders if missing — single command: `mkdir -p "{{vault_root}}/📅/YYYY/MM"` (forward slashes work in bash on Windows; the 📅 emoji is preserved).
 3. Target file: `{{vault_root}}/📅/YYYY/MM/YYYY-MM-DDD.md` — the `D` prefix goes on the **day component only**, not the year/month and not the folder names. Example for May 5, 2026: `2026/05/2026-05-D05.md`.
-4. **Do not overwrite an existing file silently.** If it exists, `Read` it first and ask the user via `AskUserQuestion` whether to overwrite, append a new section (e.g., `## Afternoon update — HH:MM`), or skip the save.
+4. **Do not overwrite an existing file silently.** If it exists, `Read` it first and ask the user via `AskUserQuestion` whether to overwrite, append a new section (e.g., `## Afternoon update — HH:MM`), or skip the save. **Exception:** when `good-morning` is the caller, overwrite in place without asking — invoking `/good-morning` is the user's consent.
 5. Use `Write` with the full report content (frontmatter + body per template).
 6. Print the saved path back to the user as a clickable markdown link.
 
@@ -273,7 +274,7 @@ After the daily note is saved, regenerate the weekly rollup. Full template, ISO-
 
 **Workflow:**
 
-1. Compute ISO week-year, ISO week number, and the Monday→Friday dates for this week (Pittsburgh time).
+1. Compute ISO week-year, ISO week number, and the Monday→Friday dates for this week (`{{timezone}}`).
 2. Compute the weekly file path: `📅/YYYY/MM/YYYY-W{NN}.md` where `MM` = month of the Monday.
 3. Ensure the month folder exists (`mkdir -p`).
 4. For each Mon–Fri date, check if `📅/YYYY/MM/YYYY-MM-D{DD}.md` exists; if so, `Read` it and extract every `- [ ]` line (unchecked only). Also `Glob("Scrum Teams/**/YYYY-MM-DD.md")` for the same date to collect team daily notes (parse team/INC/sprint from the path per step 5).
@@ -290,7 +291,7 @@ After the weekly note is saved, regenerate the monthly rollup. Full template, we
 
 **Workflow:**
 
-1. Compute the current calendar year and month (Pittsburgh time).
+1. Compute the current calendar year and month (`{{timezone}}`).
 2. Compute the monthly file path: `📅/YYYY/YYYY-M{MM}.md` — this lives in the **year folder**, not a month subfolder.
 3. Ensure the year folder exists (`mkdir -p`).
 4. Determine which weeks to include: all ISO weeks whose **Monday** falls in the current month, plus one trailing week for forward visibility (typically 5 entries; 6 if the month has 5 in-month Mondays).
@@ -343,14 +344,14 @@ Present the returned proposal table to the user, then ask via `AskUserQuestion` 
 
 - **Read-only for Outlook.** Never mark emails read, flag, move, or delete during briefing.
 - **Vault writes are scoped.** Only write to `{{vault_root}}\📅\` — never modify other vault folders.
-- **Never overwrite an existing daily note silently.** Always confirm with the user first.
+- **Never overwrite an existing daily note silently.** Always confirm with the user first — unless `good-morning` is the caller, which overwrites in place by design.
 - **Weekly and monthly notes: auto-managed region only.** Regenerate the content between the `<!-- begin:auto-managed by daily-briefing skill -->` and `<!-- end:auto-managed -->` markers. Preserve everything outside those markers verbatim. If markers are missing on an existing weekly or monthly note (legacy hand-edited format), prompt before overwriting — there may be user-authored content to migrate.
 - **Checkboxes for action items.** All open action items use `- [ ]` so the global `TODO.md` Dataview query (which scans `📅/`) picks them up automatically.
 - **Wikilinks only when targets exist.** Verify the note exists before writing `[[Name]]` — broken links pollute the graph.
 - **Drafts only for calendar blocks.** Use `outlook_create_meeting_draft` (opens for review); never auto-send or auto-create finalized appointments.
 - **Confirm before drafting.** Always ask which proposed blocks to create — don't batch all.
 - **Respect privacy.** If an email subject contains "confidential", "personal", "HR", or "legal", surface only "private email from <sender>" without subject details.
-- **Time math.** All times reported in **local time** (America/New_York — EST/EDT, observes DST). Outlook returns local; if any value comes back in UTC or another zone, convert before display. When computing "24 hours ago", anchor on current Pittsburgh wall-clock time.
+- **Time math.** All times reported in **local time** (`{{timezone}}`, from [CONFIG.md](../CONFIG.md)). Outlook returns local; if any value comes back in UTC or another zone, convert before display. When computing "24 hours ago", anchor on current Pittsburgh wall-clock time.
 - **Unavailable MCP.** If `mcp__outlook__*` tools fail, tell the user the Outlook MCP isn't responsive and stop — don't fabricate a briefing.
 
 ## Edge cases
@@ -359,7 +360,7 @@ Empty inbox/calendar, all-day and cancelled events, no prior note, a gap over 14
 
 ## Optional deep-dive
 
-If the user asks for more detail on a specific thread, use `outlook_get_conversation(message_id=...)` to pull the full thread.
+If the user asks for more detail on a specific thread, use `outlook_search_emails` on the thread's subject to find its messages, then `outlook_get_email_by_id` on each to pull the full thread.
 
 > **Host portability:** tool names in this skill follow Claude Code conventions; on other hosts (Codex, opencode) map them by intent — see [PORTABILITY.md](../PORTABILITY.md).
 

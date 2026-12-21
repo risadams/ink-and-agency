@@ -1,7 +1,11 @@
 ---
 name: codebase-churn
 category: codebase-build
-description: Analyze a git repository's history and produce an SVG treemap of file churn — area = lines changed, color = commit frequency. Use when user wants to find unstable areas of a codebase, predict bug-prone files, see "where do we change the most", spot refactor candidates, or invokes /codebase-churn.
+description: >
+  SVG treemap of git churn to find unstable, bug-prone files. Use when user wants to find
+  unstable areas of a codebase, predict bug-prone files, see "where do we change the
+  most", spot refactor candidates, or invokes /codebase-churn. Area = lines changed, color
+  = commit frequency.
 codex-short-description: "SVG treemap of git churn to find unstable, bug-prone files"
 related-skills:
   - debug
@@ -19,9 +23,11 @@ Generate a churn treemap from git history. Premise: files changed often (high co
 From the target repo:
 
 ```bash
-python3 ~/.claude/skills/codebase-churn/scripts/churn_treemap.py \
+python3 <skill-dir>/scripts/churn_treemap.py \
   -o churn-treemap.svg --report churn-report.md
 ```
+
+`<skill-dir>` is the folder this `SKILL.md` was loaded from; the script ships beside it, so the path holds whether the pack is installed as a plugin or as personal skills.
 
 Open `churn-treemap.svg` in a browser. Hover any tile for path, commit count, lines added/deleted.
 

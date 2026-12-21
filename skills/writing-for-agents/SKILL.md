@@ -106,7 +106,7 @@ If two or more fail, revise and re-check. Cap at two passes.
 | User need | Delegate via | Notes |
 | :--- | :--- | :--- |
 | Scaffold a brand-new skill in this pack | Invoke `skill-create` | That skill builds the structure; this one governs the prose |
-| Cognitive load has piled up past what the human can remember | Invoke `which-skill` | The pack's router — the cure for remembering the whole catalogue |
+| Cognitive load has piled up past what the human can remember | Suggest the user run `/which-skill` (user-invoked only) | The pack's router — the cure for remembering the whole catalogue |
 | The document is for humans, not agents | Invoke `writing-humanize` (prose) or `readme-generator` (a README) | Different reader, different levers |
 
 **Loop eligibility:** false — reference, consulted while authoring.

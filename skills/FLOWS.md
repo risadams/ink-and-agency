@@ -11,8 +11,8 @@ Skills below are written `/skill-name`; invoke them by name (Codex: `$skill-name
 The ceremony chain, start to close. Most run per-sprint or per-day.
 
 ```text
-sprint-snapshot ──> sprint-plan ──> daily-standup-prep ──> sprint-sos-report ──> sprint-review
-   (capture board)   (plan scope)    (daily, w/ burndown)   (weekly, 2 snapshots)  (close-out)
+sprint-snapshot ──> sprint-plan ──> daily-standup-prep ──> sprint-sos-report ──> sprint-review ──> sprint-retro
+   (capture board)   (plan scope)    (daily, w/ burndown)   (weekly, 2 snapshots)  (close-out)      (team retro prep)
 ```
 
 - **`/sprint-snapshot`** — point-in-time capture of the board (canvas + markdown + JSONL trend). The data source every other sprint skill reads.
@@ -20,6 +20,7 @@ sprint-snapshot ──> sprint-plan ──> daily-standup-prep ──> sprint-so
 - **`/daily-standup-prep`** — per-team daily report with sprint-pulse burndown; reads the snapshot trend.
 - **`/sprint-sos-report`** — weekly scrum-of-scrums comparing two snapshots.
 - **`/sprint-review`** — end-of-sprint stakeholder report comparing `start.canvas` to `end.canvas`.
+- **`/sprint-retro`** — retro prep for the team: data-anchored, blameless prompts plus last retro's action follow-through. Reads what the skills above wrote.
 
 **On-ramp:** **`/good-morning`** runs `sprint-snapshot` → `daily-standup-prep` → `daily-briefing` in one command — the daily entry point onto this flow.
 
@@ -50,9 +51,9 @@ idea-generate ──> idea-choice ──> idea-decision-maker
 ## Plan-a-big-effort flow — chart the fog
 
 ```text
-grill-with-docs / grill-me ──> work-plan ──> plan-to-spec ──> plan-to-tickets ──> implement ──> mr-review
- (sharpen the idea)             (chart          (local spec.md,   (local tasks.md,   (build, per     (post-MR
-                                 decisions)      publish opt-in)    push opt-in)       ticket)         gate)
+grill-with-docs / grill-me ──> work-plan ──> plan-to-spec ──> plan-to-tickets ──> implement ──> pr-draft
+ (sharpen the idea)             (chart          (local spec.md,   (local tasks.md,   (build, per     (PR/MR
+                                 decisions)      publish opt-in)    push opt-in)       ticket)         description)
 ```
 
 - **`/grill-with-docs`** — sharpen an idea by interview *against the codebase*, leaving a paper trail (CONTEXT.md, ADRs) via **`/domain-modeling`**. Use `/grill-me` when there's no codebase.
@@ -92,9 +93,9 @@ Underneath all of them: **`/codebase-design`** supplies the deep-module vocabula
 ## Merge / branch flow
 
 ```text
-branch-rebase ──> branch-resolve-conflicts        mr-draft ──> mr-review ──> mr-gatekeep
- (rebase onto      (complex conflicts)             (private skills — describe / review / gate an MR)
-  upstream)
+branch-rebase ──> branch-resolve-conflicts ──> pr-draft ──> mr-review ──> mr-gatekeep
+ (rebase onto      (complex conflicts)           (describe     (private skills — review /
+  upstream)                                       the PR/MR)    gate a posted MR)
 ```
 
 ## Writing flow — raw material to finished piece
@@ -151,6 +152,7 @@ Not entry points; other skills invoke them.
 - **`/handoff`** — compact a session for a fresh agent to pick up (crosses between any flows).
 - **The `obsidian-*` skills** — vault read/write; invoked by anything that persists notes.
 - **`/codebase-design`**, **`/domain-modeling`** — the architecture and domain vocabularies the codebase and planning flows both speak.
+- **`/skill-audit`** — audit the pack itself as one system (calls, contradictions, drifted copies); report-only, run by hand.
 - **`/writing-for-agents`** — how to write anything an agent reads; consulted whenever a skill or `AGENTS.md` is authored (with **`/skill-create`** for the scaffolding).
 
 ## Setup / one-off procedures
@@ -167,4 +169,4 @@ wizard ──> scripts/setup-*.sh ──> (human runs it)
 
 ## Roadmap
 
-The **idea → ship** flow is now end-to-end: `grill → work-plan → plan-to-spec → plan-to-tickets → implement (tdd + code-review) → mr-review`. It stages locally first (spec-kit `spec.md` / `tasks.md`) and treats Confluence/Jira/GitLab as opt-in publish targets, with `/implement`'s tunable phases spanning throwaway prototypes to CCB-gated features.
+The **idea → ship** flow is now end-to-end: `grill → work-plan → plan-to-spec → plan-to-tickets → implement (tdd + code-review) → pr-draft → mr-review` (`mr-review` is private; `pr-draft` is where the public flow ends). It stages locally first (spec-kit `spec.md` / `tasks.md`) and treats Confluence/Jira/GitLab as opt-in publish targets, with `/implement`'s tunable phases spanning throwaway prototypes to CCB-gated features.

@@ -2,9 +2,9 @@
 name: sprint-review
 category: scrum-sprint
 description: >
-  End-of-sprint stakeholder report comparing the sprint's start and end canvases, fitted to
-  the standard Scrum Master template. Use when the user says "sprint review", "end of sprint
-  report", "sprint stakeholder report", or invokes /sprint-review.
+  End-of-sprint stakeholder report from the sprint's start and end canvases. Use when the
+  user says "sprint review", "end of sprint report", "sprint stakeholder report", or
+  invokes /sprint-review. Fitted to the standard Scrum Master template.
 codex-short-description: "End-of-sprint stakeholder report comparing start and end sprint canvases"
 allowed-tools:
   - Read
@@ -42,7 +42,7 @@ This skill is the Claude port of the user's "Sprint Review" prompt template. Pai
 
 | Param | Default | Notes |
 | :--- | :--- | :--- |
-| `Team` | from memory or prompt | Same source as sprint-snapshot |
+| `Team` | from memory or prompt | Same source as sprint-snapshot; see [CONFIG.md](../CONFIG.md) |
 | `Inc` | latest from `Scrum 📅/INC <N>/` | |
 | `Sprint` | latest from `INC <N>/Sprint <N>/` | |
 | `From` | `start` | Canvas filename to compare from |
@@ -144,7 +144,7 @@ Commitment:       0.91 (vr) ≥ 0.85 → MET ✅
 Sprint velocity:  43 pts (vr); avg-3 was 58 → ↘️ below trend
 Scope:            +8 pts added; 6 pts wedge consumed → ⚠️ +2 pts scope creep
 Carry-over:       3 tickets (8 pts)
-Council:          statistics-expert + scrum-master + product-owner ✅
+Council:          statistics-expert + scrum-master + product-owner + knowledge-manager ✅
 Saved:            [sprint-review.md](Scrum Teams/Aurora/Scrum 📅/INC 28/Sprint 2/reports/sprint-review.md)
 ```
 

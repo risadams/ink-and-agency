@@ -2,10 +2,9 @@
 name: writing-fragments
 category: writing
 description: >
-  Mine the user for raw writing fragments — claims, vignettes, sharp sentences, half-
-  thoughts — and append them to one document as material for a future article. Use when the
-  user wants to develop ideas before imposing structure, or mentions "fragments" or "raw
-  material".
+  Mine raw writing fragments into one document as material for a future article. Use when
+  the user wants to develop ideas before imposing structure, or mentions "fragments" or
+  "raw material". Collects claims, vignettes, sharp sentences, and half-thoughts.
 codex-short-description: "Mine raw writing fragments into one document as material for a future article"
 related-skills:
   - writing-shape

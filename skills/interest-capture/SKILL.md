@@ -5,8 +5,7 @@ codex-short-description: "Fast-file the current hyperfixation to the vault so it
 description: >
   Capture the current hyperfixation into the Obsidian vault fast, so it isn't lost and
   doesn't derail today's work. Use when the user says "capture this idea", "hyperfixation
-  dump", "interest capture", "stash this", "don't let me forget", or invokes /interest-
-  capture.
+  dump", "interest capture", "stash this", "don't let me forget", or invokes /interest-capture.
 version: 1.0.0
 license: MIT
 compatibility: claude-code codex opencode

@@ -3,11 +3,10 @@ name: writing-tone-check
 category: writing
 codex-short-description: "Predict how a draft message will land before you send; flags tone problems"
 description: >
-  Reverse decoder — paste a draft message and get a read on how it will land
-  before you send. Flags blunt, cold, accidentally passive-aggressive, or
-  over-apologetic patterns. Use when user says "tone check", "how does this
-  sound", "before I send this", "will this land okay", "check this draft",
-  or invokes /writing-tone-check.
+  Predict how a draft message will land before you send it. Use when user says "tone
+  check", "how does this sound", "before I send this", "will this land okay", "check this
+  draft", or invokes /writing-tone-check. Flags blunt, cold, accidentally
+  passive-aggressive, or over-apologetic patterns.
 version: 1.0.0
 license: MIT
 compatibility: claude-code codex opencode

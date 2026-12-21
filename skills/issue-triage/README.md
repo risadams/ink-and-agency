@@ -21,7 +21,7 @@ You can also pass a free-form description instead of a ticket key — the skill 
 
 ## What it does
 
-The skill takes either a Jira ticket key matching `[A-Z][A-Z0-9]+-\d+` or a free-form bug description, then runs a 7-phase workflow that ends in a markdown triage report. It uses the Atlassian, GitLab, and codebase-explain skills to gather signals, then delegates root-cause hypothesis generation to clarity-council with a fixed persona panel. It does **not** propose code edits, modify ticket fields, or change MR state.
+The skill takes either a Jira ticket key matching `[A-Z][A-Z0-9]+-\d+` or a free-form bug description, then runs a 7-phase workflow that ends in a markdown triage report. It uses Atlassian and GitLab tools plus its own code map to gather signals, then delegates root-cause hypothesis generation to clarity-council with a fixed persona panel. It does **not** propose code edits, modify ticket fields, or change MR state.
 
 ### Inputs
 
@@ -145,7 +145,7 @@ When there's no ticket key, the report is delivered to chat only and never offer
 The skill follows a 7-phase workflow. Phases 1-3 gather context, Phase 4 closes information gaps, Phase 5 generates hypotheses, Phase 6 renders the report, and Phase 7 optionally posts it back to Jira:
 
 1. **Gather issue context** — pulls the ticket, comments, changelog, and remote links; or restructures a free-form description into Symptom/When/Expected vs Actual/Environment.
-2. **Map suspected code area** — invokes `/codebase-explain` against the most likely module(s); walks any stack trace top-down.
+2. **Map suspected code area** — maps the most likely module(s) and walks any stack trace top-down; suggests `/codebase-explain` when a fuller map would help.
 3. **Pull related signals** — recent commits, recent MRs touching suspected files, linked Confluence pages, and sibling Jira tickets matching the error keyword.
 4. **Clarify gaps with the user** — invokes `/grill-me` for material gaps only; skipped when the hypothesis space is already narrow.
 5. **Hypothesize root causes** — invokes `/clarity-council` with `senior-architect`, `senior-developer`, `qa-engineer`, and `devils-advocate` personas. The first three propose; the last challenges anything that fits too neatly.
@@ -179,7 +179,7 @@ A: Two to five minutes for a Jira ticket with rich context; under two minutes fo
 
 - **[issue-dup-find](../issue-dup-find/)** — when you suspect the bug has already been reported, run this first. Triage assumes the ticket is novel.
 - **[issue-feature-breakdown](../issue-feature-breakdown/)** — for *features* (not bugs), use the breakdown skill instead. It surfaces ambiguity rather than ranking causes.
-- **[codebase-explain](../codebase-explain/)** — Phase 2 invokes this directly. Run it standalone when you just want the module map without the rest of the triage flow.
+- **[codebase-explain](../codebase-explain/)** — user-invoked only, so Phase 2 suggests it rather than calling it. Run it standalone when you just want the module map without the rest of the triage flow.
 - **[clarity-council](../clarity-council/)** — Phase 5 invokes this. Worth knowing standalone if you want to apply the same persona panel to a non-bug decision.
 - **[grill-me](../grill-me/)** — Phase 4 invokes this when gaps are material. Useful standalone for stress-testing any plan.
 

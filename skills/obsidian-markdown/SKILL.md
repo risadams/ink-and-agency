@@ -1,7 +1,10 @@
 ---
 name: obsidian-markdown
 category: obsidian
-description: Create and edit Obsidian Flavored Markdown with wikilinks, embeds, callouts, properties, and other Obsidian-specific syntax. Use when working with .md files in Obsidian, or when the user mentions wikilinks, callouts, frontmatter, tags, embeds, or Obsidian notes.
+description: >
+  Write Obsidian Flavored Markdown: wikilinks, embeds, callouts, properties. Use when
+  working with .md files in Obsidian, or when the user mentions wikilinks, callouts,
+  frontmatter, tags, embeds, or Obsidian notes.
 codex-short-description: "Write Obsidian Flavored Markdown: wikilinks, embeds, callouts, properties"
 related-skills:
   - obsidian-vault

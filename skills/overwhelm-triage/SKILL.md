@@ -3,10 +3,9 @@ name: overwhelm-triage
 category: exec-function
 codex-short-description: "Dump everything that's on fire, get back exactly one thing to do"
 description: >
-  Turn an unstructured dump of everything competing for attention into exactly one thing to
-  do now, with the rest parked and dated. Use when the user says "everything is on fire",
-  "I'm overwhelmed", "too much going on", "I don't know what to do first", or invokes
-  /overwhelm-triage.
+  Turn a dump of everything competing for attention into one thing to do now. Use when the
+  user says "everything is on fire", "I'm overwhelmed", "too much going on", "I don't know
+  what to do first", or invokes /overwhelm-triage. The rest is parked and dated.
 version: 1.0.0
 license: MIT
 compatibility: claude-code codex opencode

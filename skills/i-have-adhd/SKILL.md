@@ -2,10 +2,10 @@
 name: i-have-adhd
 category: exec-function
 description: >
-  Shape every response for a reader with ADHD — next action first, numbered steps, progress
-  restated each turn, one thread, numeric time estimates. Use when the user says "I have
-  ADHD", asks for ADHD-shaped output, or invokes /i-have-adhd — then keep applying it all
-  session.
+  Shape every response for a reader with ADHD: next action first, one thread. Use when the
+  user says "I have ADHD", asks for ADHD-shaped output, or invokes /i-have-adhd, then keep
+  applying it all session. Numbered steps, progress restated each turn, numeric time
+  estimates.
 codex-short-description: "Shape all output for an ADHD reader: next action first, state restated, no preamble."
 version: 1.0.0
 license: MIT

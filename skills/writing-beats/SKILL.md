@@ -2,9 +2,9 @@
 name: writing-beats
 category: writing
 description: >
-  Shape an article as a journey of beats, choose-your-own-adventure style — write one beat,
-  offer pivots, repeat until it ends. Use when the user has raw material and wants it
-  assembled as a narrative rather than an argument.
+  Shape an article as a journey of beats, choose-your-own-adventure style. Use when the
+  user has raw material and wants it assembled as a narrative rather than an argument.
+  Writes one beat, offers pivots, repeats until it ends.
 codex-short-description: "Shape an article as a journey of beats, choose-your-own-adventure style"
 related-skills:
   - writing-shape

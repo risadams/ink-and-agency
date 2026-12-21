@@ -32,7 +32,7 @@ This skill always invokes `clarity-council` via `Skill` in multi mode with perso
 - **constraints:** `[do not strip accountability where it's warranted, do not flatten warmth into clinical detachment, name the cognitive pattern when over-apology is operating, do not add 'no worries' style burden-shifting]`
 - **depth:** `standard`.
 
-Always run the council — the second perspective is the value, just like writing-rejection-sensitivity-check.
+Always run the council — the second perspective is the value, just like rejection-sensitivity-check.
 
 ## When to activate
 

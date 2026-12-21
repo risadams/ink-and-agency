@@ -3,10 +3,10 @@ name: writing-social-script
 category: writing
 codex-short-description: "Generate a script for a dreaded social scenario, with phrasings + an exit line"
 description: >
-  Generate a script for a dreaded social scenario — declining, asking for an extension,
-  following up, setting a boundary — in two or three phrasings from direct to softened. Use
-  when the user says "script for", "help me say", "how do I tell them", or invokes /writing-
-  social-script.
+  Script a dreaded social scenario in two or three phrasings, direct to softened. Use when
+  the user says "script for", "help me say", "how do I tell them", or invokes
+  /writing-social-script. Covers declining, asking for an extension, following up, and
+  setting a boundary.
 version: 1.0.0
 license: MIT
 compatibility: claude-code codex opencode

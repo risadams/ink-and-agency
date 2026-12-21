@@ -14,19 +14,20 @@ compatibility: claude-code codex opencode
 
 ## Vault location
 
-Assume the user is running this skill from inside a vault. Resolve the vault root using git:
+Resolve `{{vault_root}}` the way the other vault skills do: use the vault root the user has recorded in the host's persistent notes; if there is none, ask the user for the absolute path and offer to record it. Never assume the current directory or git repository is the vault. Confirm the path is a vault before touching it:
 
 ```bash
-VAULT=$(git rev-parse --show-toplevel)
+VAULT="{{vault_root}}"
+test -d "$VAULT/.obsidian" || echo "Not an Obsidian vault: $VAULT"
 ```
 
-All commands below use `$VAULT`. Mostly flat at root level.
+All commands below use `$VAULT`.
 
 ## Naming conventions
 
 - **Index notes**: aggregate related topics (e.g., `Ralph Wiggum Index.md`, `Skills Index.md`, `RAG Index.md`)
 - **Title case** for all note names
-- No folders for organization - use links and index notes instead
+- Follow the vault's existing folder layout; don't move notes between folders unasked
 
 ## Linking
 
@@ -39,7 +40,7 @@ All commands below use `$VAULT`. Mostly flat at root level.
 ### Search for notes
 
 ```bash
-VAULT=$(git rev-parse --show-toplevel)
+VAULT="{{vault_root}}"
 
 # Search by filename
 find "$VAULT" -name "*.md" | grep -i "keyword"
@@ -53,23 +54,23 @@ Or use Grep/Glob tools directly on the vault path.
 ### Create a new note
 
 1. Use **Title Case** for filename
-2. Write content as a unit of learning (per vault rules)
+2. Keep each note to one topic, readable on its own
 3. Add `[[wikilinks]]` to related notes at the bottom
-4. If part of a numbered sequence, use the hierarchical numbering scheme
+4. If it belongs to a numbered sequence, match the numbering its siblings already use
 
 ### Find related notes
 
 Search for `[[Note Title]]` across the vault to find backlinks:
 
 ```bash
-VAULT=$(git rev-parse --show-toplevel)
+VAULT="{{vault_root}}"
 grep -rl "\\[\\[Note Title\\]\\]" "$VAULT"
 ```
 
 ### Find index notes
 
 ```bash
-VAULT=$(git rev-parse --show-toplevel)
+VAULT="{{vault_root}}"
 find "$VAULT" -name "*Index*"
 ```
 
@@ -82,7 +83,7 @@ Detect note titles mentioned in prose that aren't wrapped in `[[wikilinks]]`. Th
 3. Report the file, line, and unlinked mention
 
 ```bash
-VAULT=$(git rev-parse --show-toplevel)
+VAULT="{{vault_root}}"
 
 # Get all note titles
 titles=$(find "$VAULT" -name "*.md" -printf '%f\n' | sed 's/\.md$//')
@@ -104,7 +105,7 @@ Detect tags that look like near-duplicates (case differences, typos, plural/sing
 1. **List all unique tags** across the vault:
 
 ```bash
-VAULT=$(git rev-parse --show-toplevel)
+VAULT="{{vault_root}}"
 
 grep -roh '#[A-Za-z0-9_/-]\+' "$VAULT" --include="*.md" \
   | sort | uniq -c | sort -rn

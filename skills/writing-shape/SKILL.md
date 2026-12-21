@@ -2,9 +2,9 @@
 name: writing-shape
 category: writing
 description: >
-  Shape a file of raw material into an article through a conversational session — candidate
-  openings, paragraph by paragraph, arguing format at each step. Use when the user has
-  notes, fragments, or a rough draft and wants it turned into something publishable.
+  Shape raw notes into an article, paragraph by paragraph, in conversation. Use when the
+  user has notes, fragments, or a rough draft and wants it turned into something
+  publishable. Starts from candidate openings and argues format at each step.
 codex-short-description: "Shape raw notes into an article, paragraph by paragraph, in conversation"
 related-skills:
   - writing-draft-article

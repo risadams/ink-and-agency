@@ -100,7 +100,7 @@ If two or more fail, revise and re-check. Cap at two passes.
 
 | User need | Delegate via | Notes |
 | :--- | :--- | :--- |
-| The answers came back — now write it up | Invoke `plan-to-spec` | The filled questionnaire is the spec's primary source |
+| The answers came back — now write it up | Suggest the user run `/plan-to-spec` (user-invoked only) | The filled questionnaire is the spec's primary source |
 | The user *can* answer it themselves, with pressure | Invoke `grill-me` | Grill the subject, not the send |
 | The decision needs perspectives, not facts | Invoke `clarity-council` | A questionnaire pulls knowledge; the council weighs judgement |
 

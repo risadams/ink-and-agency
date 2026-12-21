@@ -29,7 +29,7 @@ Issues / Commits / GitLabActivities / ConfluenceActivities = []   # mutated duri
 
 ## Identity matching cascade
 
-Verbatim port of `Find-TeamMemberMatch` from `D:\powershell-scripting\src\modules\Team-Helpers\Team-Helpers.psm1`. Inputs: `(email, displayName, username, roster)`. Returns the **first** matching member, or null. Strategies are tried in order; later strategies are skipped once a match is found.
+Verbatim port of `Find-TeamMemberMatch` from the author's `Team-Helpers.psm1` PowerShell module. Inputs: `(email, displayName, username, roster)`. Returns the **first** matching member, or null. Strategies are tried in order; later strategies are skipped once a match is found.
 
 | # | Strategy | Condition | Notes |
 | :- | :--- | :--- | :--- |
@@ -248,7 +248,7 @@ Exact set the renderer must replace (matches `ConvertTo-TemplateMarkdown` from t
 
 | Placeholder | Source |
 | :--- | :--- |
-| `{{date}}` | `YYYY-MM-DD` Pittsburgh local |
+| `{{date}}` | `YYYY-MM-DD` `{{timezone}}` local |
 | `{{team}}` | TitleCase team name |
 | `{{sprint}}` | `Sprint` arg, integer as string |
 | `{{increment}}` | `Inc` arg, integer as string |

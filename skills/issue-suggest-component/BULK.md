@@ -15,7 +15,7 @@ Bulk Progress:
 ### Phase B1 — Setup
 
 1. Project key resolved from memory (`reference_jira_default_project.md` → `**Default Jira project key:**`). If memory is empty, prompt via `AskUserQuestion` and save the answer there. Accept per-invocation override.
-2. Create scratch folder `C:\temp\issue-suggest-component-{PROJECT}-{YYYYMMDD-HHMM}\` and tell the user the path once.
+2. Create scratch folder `<temp>/issue-suggest-component-{PROJECT}-{YYYYMMDD-HHMM}/` (where `<temp>` is the system temp directory) and tell the user the path once.
 3. Load existing components via `jira_get_project_components`.
 4. Initialize `report.md` in the scratch folder with a header.
 

@@ -21,7 +21,7 @@ Invoke this skill by:
 
 ## What it does
 
-The skill has two modes. **Chart the map** takes a loose idea and produces the map: it names the **destination** (via `/grilling` and `/domain-modeling`), then grills breadth-first to surface open decisions, creates a single `workplan:map` issue with child **decision tickets**, wires blocking edges using the tracker's native dependency relationships, sketches what it can't yet specify into a **Not yet specified** (fog) section, and fires `/research` subagents for any research tickets — then stops, because charting resolves nothing. **Work through the map** loads the low-resolution map, picks the next frontier ticket (or one the user names), *claims* it by assignment, resolves it (research / prototype / grilling / task, per the ticket's type), records the answer as a resolution comment, closes the issue, appends a one-line gist to **Decisions so far**, and graduates any fog the answer has now made specifiable into fresh tickets. The rule that keeps it honest: **one ticket per session** (research tickets excepted), and refer to everything by its **name**, never a bare id.
+The skill has two modes. **Chart the map** takes a loose idea and produces the map: it names the **destination** (via `/grill-me` and `/domain-modeling`), then grills breadth-first to surface open decisions, creates a single `workplan:map` issue with child **decision tickets**, wires blocking edges using the tracker's native dependency relationships, sketches what it can't yet specify into a **Not yet specified** (fog) section, and fires `/research` subagents for any research tickets — then stops, because charting resolves nothing. **Work through the map** loads the low-resolution map, picks the next frontier ticket (or one the user names), *claims* it by assignment, resolves it (research / prototype / grilling / task, per the ticket's type), records the answer as a resolution comment, closes the issue, appends a one-line gist to **Decisions so far**, and graduates any fog the answer has now made specifiable into fresh tickets. The rule that keeps it honest: **one ticket per session** (research tickets excepted), and refer to everything by its **name**, never a bare id.
 
 ### Inputs
 
@@ -38,7 +38,7 @@ The skill has two modes. **Chart the map** takes a loose idea and produces the m
 ### External systems used
 
 - **An issue tracker with native blocking** — GitHub, GitLab, Jira, or the local-markdown fallback. Blocking edges are essential: they render the frontier in the tracker's own UI.
-- **[grill-me](../grill-me/)** (`/grilling`) and `/domain-modeling` — to name the destination and resolve grilling-type tickets, one question at a time.
+- **[grill-me](../grill-me/)** (`/grill-me`) and `/domain-modeling` — to name the destination and resolve grilling-type tickets, one question at a time.
 - **[research](../research/)** (`/research`) — background subagents that resolve research tickets in parallel.
 - **`/prototype`** — to build cheap, concrete artifacts for prototype-type tickets.
 
@@ -51,7 +51,7 @@ You: work-plan this — we want to move off the legacy events table onto
      an event-sourced model, but I can't see the whole path.
 
 Skill: [chart mode]
-       Step 1 — naming the destination via /grilling + /domain-modeling...
+       Step 1 — naming the destination via /grill-me + /domain-modeling...
        Destination: "A migration plan + locked schema decision for the
        event-sourced model, ready to hand to a build session."
 
@@ -70,7 +70,7 @@ You: let's work the map, #128
 
 Skill: [work mode] Loaded the map. First frontier ticket:
        "Choose event store: append-only table vs Kafka". Claiming it
-       (assigned to you). Resolving via /grilling...
+       (assigned to you). Resolving via /grill-me...
        → Decision: append-only table — Kafka's ops cost isn't justified
          at current volume. Recorded, closed, added to Decisions so far.
        Graduated "backfill strategy" out of the fog into a new ticket.
@@ -124,12 +124,12 @@ What this skill will NOT do, or what to avoid:
 | :--- | :--- | :--- | :--- |
 | `research` | AFK | `/research` subagent | knowledge outside the working dir is needed |
 | `prototype` | HITL | `/prototype` skill | "how should it look/behave" is the question |
-| `grilling` | HITL | `/grilling` + `/domain-modeling` | the default decision case |
+| `grilling` | HITL | `/grill-me` + `/domain-modeling` | the default decision case |
 | `task` | HITL or AFK | manual work | a decision is blocked until something is *done* (signup, provisioning, data move) |
 
 **Frontier mechanics:** a ticket is *unblocked* when every ticket blocking it is closed; the *frontier* is the open, unblocked, unclaimed children — the edge of the known. Blocking uses the tracker's native dependency relationship so the frontier renders visually. The **fog-or-ticket test**: can you state the question precisely *now* (ticket it, even if blocked) or not yet (leave it in the fog)? — *not* whether you can answer it.
 
-**Tracker-specific operations** (how the map, blocking, and frontier queries physically live) come from the provided tracker doc's "Wayfinding operations" section; absent a tracker, it defaults to local-markdown.
+**Tracker-specific operations** (how the map, blocking, and frontier queries physically live) come from the repo's own tracker doc (its "Wayfinding operations" section) when there is one; absent a tracker, it defaults to the local-markdown tracker in [TRACKER-LOCAL-MARKDOWN.md](TRACKER-LOCAL-MARKDOWN.md).
 
 ## FAQ
 
@@ -164,3 +164,4 @@ A: Rule it out of scope: close the ticket and leave one line in Out of scope. It
 ## Files
 
 - **[SKILL.md](SKILL.md)** — Skill entry point (charting and working the map, ticket types, fog of war)
+- **[TRACKER-LOCAL-MARKDOWN.md](TRACKER-LOCAL-MARKDOWN.md)** — the default tracker: map and tickets as markdown files, with a frontier query

@@ -18,7 +18,7 @@ canvas: "[[{{phase}}.canvas]]"
 ---
 # Sprint {{sprint}} — {{phase}} snapshot
 
-> Captured {{YYYY-MM-DD HH:mm}} (Pittsburgh){{ as_of? " — as-of " + as_of : "" }}
+> Captured {{YYYY-MM-DD HH:mm}} ({{timezone}}){{ as_of? " — as-of " + as_of : "" }}
 
 ## Sprint Summary
 
