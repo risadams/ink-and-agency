@@ -6,7 +6,7 @@ Guidance for coding agents (Codex, Claude Code, or others) working in this repos
 
 ## Nature of this repo
 
-This is an **[Agent Plugins](https://agent-plugins.org) 1.0.0 plugin**: a single-primitive pack of prompt-based skills that any conformant host can install — Claude Code, OpenAI Codex, Cursor, Copilot, Kiro, VS Code. Everything is a skill, and the layout is **flat**: `skills/<name>/SKILL.md` (e.g. `skills/python-pro/SKILL.md`).
+This is an **[Agent Plugins](https://agent-plugins.org) 1.0.0 plugin**: a single-primitive pack of prompt-based skills that any conformant host can install — Claude Code, OpenAI Codex, Cursor, Copilot, Kiro, VS Code. Everything is a skill, and the layout is **flat**: `skills/<name>/SKILL.md` (e.g. `skills/grill-me/SKILL.md`).
 
 **The flat layout is not a style choice.** Agent Plugins §7.1 fixes skills at the *immediate children* of `skills/` and states that clients "MUST NOT recursively search deeper descendants". A `SKILL.md` nested any deeper is invisible to a conformant host, so both `lint-skills.ps1` and `convert-agents-to-codex.ps1` fail on one. Skills used to live in category subfolders; the category now rides in the `category:` frontmatter field, which is what drives the browsable listing in [`skills/CATEGORIES.md`](skills/CATEGORIES.md) (9 categories, plus `featured` for `clarity-council`).
 
@@ -54,7 +54,7 @@ pwsh ./scripts/convert-agents-to-codex.ps1
 Every skill is reachable one of two ways, and the axis is **who can invoke it**. This is a single decision in the canonical `SKILL.md` frontmatter; the generator projects it onto both hosts.
 
 - **Model-invoked** (default) — reachable by the model *or* the user. Omit `disable-model-invocation`. Keep the rich trigger phrasing in `description` ("Use when the user says…, mentions…") so auto-invocation fires. The generated `openai.yaml` carries only the `interface` block.
-- **User-invoked** — reachable *only* when the human types the skill name. Set `disable-model-invocation: true` in the frontmatter. The generator then adds `policy.allow_implicit_invocation: false` to that skill's `openai.yaml` — the Codex analog — so neither host lets the model reach it. There are currently eight: `codebase-explain`, `handoff`, `implement`, `plan-to-spec`, `plan-to-tickets`, `teach`, `which-skill`, `work-plan`.
+- **User-invoked** — reachable *only* when the human types the skill name. Set `disable-model-invocation: true` in the frontmatter. The generator then adds `policy.allow_implicit_invocation: false` to that skill's `openai.yaml` — the Codex analog — so neither host lets the model reach it. There are currently ten: `codebase-explain`, `handoff`, `implement`, `plan-to-questionnaire`, `plan-to-spec`, `plan-to-tickets`, `teach`, `wait-what`, `which-skill`, `work-plan`.
 
 Because the Codex side is **generated from the Claude-side frontmatter**, the two can't drift: a skill is user-invoked in both harnesses or neither. Do not hand-edit `openai.yaml` to change invocation — flip `disable-model-invocation` in `SKILL.md` and regenerate.
 
