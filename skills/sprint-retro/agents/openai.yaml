@@ -1,0 +1,4 @@
+# Generated from skills/sprint-retro/SKILL.md by scripts/convert-agents-to-codex.ps1 -- do not edit by hand.
+interface:
+  display_name: "Sprint Retro"
+  short_description: "Data-grounded retro prompts plus last retro's action follow-through"
