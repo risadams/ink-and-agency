@@ -144,7 +144,7 @@ Commitment:       0.91 (vr) ≥ 0.85 → MET ✅
 Sprint velocity:  43 pts (vr); avg-3 was 58 → ↘️ below trend
 Scope:            +8 pts added; 6 pts wedge consumed → ⚠️ +2 pts scope creep
 Carry-over:       3 tickets (8 pts)
-Council:          statistics-expert + scrum-master + product-owner ✅
+Council:          statistics-expert + scrum-master + product-owner + knowledge-manager ✅
 Saved:            [sprint-review.md](Scrum Teams/Aurora/Scrum 📅/INC 28/Sprint 2/reports/sprint-review.md)
 ```
 

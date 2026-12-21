@@ -40,8 +40,8 @@ Any extra args (team names, `--inc`, `--sprint`, `--days`, etc.) are forwarded t
 ```text
 - [ ] Phase 1:   sprint-snapshot --phase daily            (Jira → vault canvas + md + jsonl)
 - [ ] Phase 1.5: team-calendar OOO digest                 (Confluence ICS → who's out this window)
-- [ ] Phase 2:   daily-standup-prep --include-sprint-pulse (per-team standup report + burndown)
-- [ ] Phase 3:   daily-briefing --no-focus-blocks         (Outlook 24h recap + today's schedule)
+- [ ] Phase 2:   daily-standup-prep                       (per-team standup report + burndown; sprint pulse is on by default)
+- [ ] Phase 3:   daily-briefing, report only              (Outlook 24h recap + today's schedule; no focus blocks)
 - [ ] Phase 4:   One-line summary of artifacts written
 ```
 
@@ -99,11 +99,11 @@ If daily-standup-prep partially fails (e.g. GitLab unreachable), let it produce 
 
 Invoke via `Skill`: `daily-briefing`. Phase 3 must produce **all three artifacts**:
 
-1. **Daily report** — `{{vault_root}}\📅\YYYY\MM\YYYY-MM-DDD.md` (daily-briefing step 4)
-2. **Weekly rollup** — `{{vault_root}}\📅\YYYY\MM\YYYY-W{NN}.md` (daily-briefing step 5)
-3. **Monthly rollup** — `{{vault_root}}\📅\YYYY\YYYY-M{MM}.md` (daily-briefing step 6)
+1. **Daily report** — `{{vault_root}}\📅\YYYY\MM\YYYY-MM-DDD.md` (daily-briefing: *Render the report and save to vault*)
+2. **Weekly rollup** — `{{vault_root}}\📅\YYYY\MM\YYYY-W{NN}.md` (daily-briefing: *Update the weekly rollup note*)
+3. **Monthly rollup** — `{{vault_root}}\📅\YYYY\YYYY-M{MM}.md` (daily-briefing: *Update the monthly rollup note*)
 
-**Skip step 9 (focus-block proposal) entirely.** Tell the sub-skill: *"/good-morning is the caller — run steps 1 through 6 (daily report + weekly rollup + monthly rollup). Skip step 9 (focus blocks). Do NOT propose calendar blocks, do NOT create any meeting drafts. Stop after the monthly rollup is written."*
+**Skip the focus-block proposal entirely.** Tell the sub-skill: *"/good-morning is the caller — run every workflow step up to and including 'Update the monthly rollup note' (daily report + weekly rollup + monthly rollup). Skip 'Propose focus blocks'. Do NOT propose calendar blocks, do NOT create any meeting drafts. Stop after the monthly rollup is written."*
 
 Same overwrite rule: if any of the three notes already exist for today, overwrite in place — no prompts.
 
@@ -148,11 +148,11 @@ If any is missing, `Edit` it into the note in place (reconstruct the gantt from 
 
 This is a sanity net, not the primary classifier. If this step is consistently demoting >2 items per run, that's a signal that `daily-briefing/SKILL.md` § 3a needs to be tightened further.
 
-**Then run a personal-assistant pass.** Phase 3 (daily-briefing) was invoked with `--no-focus-blocks`, so the user never sees a focus-block proposal during `/good-morning`. To preserve the "what should I actually do next" signal without re-introducing calendar drafts, invoke `clarity-council` via `Skill` in single mode, persona pinned to `personal-assistant`. Pass:
+**Then run a personal-assistant pass.** Phase 3 (daily-briefing) was told to skip focus blocks, so the user never sees a focus-block proposal during `/good-morning`. To preserve the "what should I actually do next" signal without re-introducing calendar drafts, invoke `clarity-council` via `Skill` in single mode, persona pinned to `personal-assistant`. Pass:
 
 - **user_problem:** *"Given today's standup and briefing artifacts, what are the 3 most important next actions for the user?"*
 - **context:** the executive-summary bullets from the daily briefing (read from `{{vault_root}}/📅/YYYY/MM/YYYY-MM-DDD.md`), the burndown verdict from the standup report, and any impediments/blockers surfaced in Phase 2.
-- **desired_outcome:** *"A `## Next actions` block — 3 bullets max, each naming a concrete action, timing/deadline, and any dependency or follow-up. No calendar drafts (that's owned by `/daily-briefing` step 9 when invoked standalone)."*
+- **desired_outcome:** *"A `## Next actions` block — 3 bullets max, each naming a concrete action, timing/deadline, and any dependency or follow-up. No calendar drafts (that's owned by `/daily-briefing`'s *Propose focus blocks* step when invoked standalone)."*
 - **depth:** `brief`
 
 Append the persona's `## Next actions` block to the Phase 4 console output. This makes the wrapper output actionable in its own right rather than just an artifact-link manifest.
@@ -162,7 +162,7 @@ Append the persona's `## Next actions` block to the Phase 4 console output. This
 - **Sequential, never parallel.** Phase 2 reads Phase 1's JSONL; Phase 3 is independent but ordered last by design.
 - **Auto-continue between handoffs.** When one phase finishes, the next starts immediately. No pause, no acknowledgment prompt, no mid-flight summary. Only stop for a hard Phase-1 failure or a genuinely blocking sub-skill question the wrapper can't auto-answer.
 - **Idempotent.** Re-running on the same day overwrites today's artifacts in place. Never prompt — the user has already opted in by invoking /good-morning. The JSONL trend log is the only exception (append-only, by design).
-- **Phase 3 = three artifacts.** Daily report + weekly rollup + monthly rollup. All three. Skip only step 9 (focus blocks).
+- **Phase 3 = three artifacts.** Daily report + weekly rollup + monthly rollup. All three. Skip only the focus-block proposal.
 - **No focus blocks, no calendar drafts.** Phase 3 is report-only. Do not propose blocks, do not create meeting drafts.
 - **Forward, don't reinterpret.** Team names, `--inc`, `--sprint`, `--days`, etc. are passed through verbatim to whichever sub-skill recognises them. The wrapper doesn't validate them.
 - **Abort on Phase 1 failure.** A missing snapshot breaks Phase 2's burndown. Phases 2 and 3 may degrade gracefully; Phase 1 may not.

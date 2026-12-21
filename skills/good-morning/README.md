@@ -49,8 +49,8 @@ You: good morning
 
 Skill: Phase 1 — sprint-snapshot --phase daily (overwrite in place)... ✓ +1 trend row
        Phase 1.5 — team calendar: John Doe PTO 6/22→7/3, Parrott PTO→6/23 (2 out, +1 other)
-       Phase 2 — daily-standup-prep --include-sprint-pulse... ✓ burndown on-track
-       Phase 3 — daily-briefing, steps 1–6, skip focus blocks... ✓ daily+weekly+monthly
+       Phase 2 — daily-standup-prep... ✓ burndown on-track
+       Phase 3 — daily-briefing, report + rollups, no focus blocks... ✓ daily+weekly+monthly
 
        === Good morning — 2026-05-18 ===
        ✓ Snapshot:  [daily.canvas] [daily.md]           (+1 trend row)
@@ -78,7 +78,7 @@ What this skill will NOT do, or what to avoid:
 
 - ❌ **Run phases in parallel.** Phase 2's burndown reads Phase 1's JSONL row; the order is load-bearing. Always sequential.
 - ❌ **Pause for acknowledgment between phases.** No "shall I continue?", no mid-flight summaries. The user opted into the whole chain by invoking it.
-- ❌ **Propose focus blocks or create calendar drafts.** Phase 3 is deliberately report-only; block-scheduling belongs to standalone `/daily-briefing` (step 9).
+- ❌ **Propose focus blocks or create calendar drafts.** Phase 3 is deliberately report-only; block-scheduling belongs to standalone `/daily-briefing` (its *Propose focus blocks* step).
 - ❌ **Auto-answer the briefing's action-item prompts.** The stale-carryover and recently-closed re-surface prompts are genuine user decisions — forwarded as-is, never silently answered "still open."
 - ❌ **Continue past a Phase-1 failure.** A missing snapshot breaks Phase 2's burndown, so a hard Phase-1 failure aborts the wrapper (Phases 2/3 may degrade gracefully; Phase 1 may not).
 - ❌ **Report someone back from OOO a day early.** `DTEND` is exclusive (RFC 5545) — the last day out is `DTEND − 1`. Getting this wrong is the calendar-parsing failure mode to avoid.
@@ -93,12 +93,12 @@ Four phases, run sequentially with auto-continue:
 | 1. Snapshot | `sprint-snapshot --phase daily` | `daily.canvas` + `daily.md` + JSONL trend row |
 | 1.5. OOO digest | Confluence Team Calendar ICS (inline parse) | in-memory digest → forwarded to Phases 2 & 3 |
 | 2. Standup | `daily-standup-prep` (sprint pulse on) | per-team report + burn-up chart |
-| 3. Briefing | `daily-briefing` (steps 1–6, skip step 9) | daily + weekly + monthly notes |
+| 3. Briefing | `daily-briefing` (through the monthly rollup; focus blocks skipped) | daily + weekly + monthly notes |
 | 4. Summary | `clarity-council` (personal-assistant) | console summary + repairs + Next actions |
 
 **The ICS parse in Phase 1.5 is load-bearing and easy to get wrong** — the SKILL documents the rules verbatim: unfold line continuations first; treat `DTEND` as exclusive; attribute via the `CN="Last, First"` field (not `SUMMARY`, which is usually a bare `PTO`); merge adjacent same-person ranges; window-filter against the sprint end date. Getting attribution wrong is what once let a week-long PTO go unsurfaced.
 
-**Phase 4 carries three belt-and-suspenders passes** that re-verify the delegated skills' own guarantees: a daily-note section-completeness check (the burndown chart silently vanished from four consecutive notes before this existed), an action-item post-filter (demotes FYIs that slipped through as `- [ ]` items), and the personal-assistant Next-actions pass (restores the "what to do next" signal that `--no-focus-blocks` removes). If any repair fires on more than one run, that's a signal the upstream skill's checklist needs tightening.
+**Phase 4 carries three belt-and-suspenders passes** that re-verify the delegated skills' own guarantees: a daily-note section-completeness check (the burndown chart silently vanished from four consecutive notes before this existed), an action-item post-filter (demotes FYIs that slipped through as `- [ ]` items), and the personal-assistant Next-actions pass (restores the "what to do next" signal that skipping focus blocks removes). If any repair fires on more than one run, that's a signal the upstream skill's checklist needs tightening.
 
 ## FAQ
 

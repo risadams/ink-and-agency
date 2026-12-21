@@ -359,7 +359,7 @@ Empty inbox/calendar, all-day and cancelled events, no prior note, a gap over 14
 
 ## Optional deep-dive
 
-If the user asks for more detail on a specific thread, use `outlook_get_conversation(message_id=...)` to pull the full thread.
+If the user asks for more detail on a specific thread, use `outlook_search_emails` on the thread's subject to find its messages, then `outlook_get_email_by_id` on each to pull the full thread.
 
 > **Host portability:** tool names in this skill follow Claude Code conventions; on other hosts (Codex, opencode) map them by intent — see [PORTABILITY.md](../PORTABILITY.md).
 

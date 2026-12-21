@@ -21,7 +21,7 @@ Rebase the current feature branch onto its upstream target with automatic resolu
 ## Invocation
 
 ```
-/rebase-branch [target]
+/branch-rebase [target]
 ```
 
 - `target` — branch to rebase onto. Defaults to the first of `baseline`, `main`, `master` that exists.

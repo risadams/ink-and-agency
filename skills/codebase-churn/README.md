@@ -47,7 +47,7 @@ A typical session looks like this:
 You: show me churn for the web-checkout repo
 
 Skill: From the repo root:
-       python3 ~/.claude/skills/codebase-churn/scripts/churn_treemap.py \
+       python3 <skill-dir>/scripts/churn_treemap.py \
          -C ~/repos/web-checkout \
          -o churn-treemap.svg --report churn-report.md
 
@@ -88,7 +88,7 @@ What this skill will NOT do, or what to avoid:
 ```text
 You: show me what's changed a lot in the last 3 months
 
-Skill: python3 ~/.claude/skills/codebase-churn/scripts/churn_treemap.py \
+Skill: python3 <skill-dir>/scripts/churn_treemap.py \
          --since "3 months ago" \
          -o churn-3mo.svg --report churn-3mo.md
 
@@ -106,7 +106,7 @@ Skill: python3 ~/.claude/skills/codebase-churn/scripts/churn_treemap.py \
 ```text
 You: focus on the auth module only
 
-Skill: python3 ~/.claude/skills/codebase-churn/scripts/churn_treemap.py \
+Skill: python3 <skill-dir>/scripts/churn_treemap.py \
          -o auth-churn.svg auth/
 
        Within auth/ (last 6 months):

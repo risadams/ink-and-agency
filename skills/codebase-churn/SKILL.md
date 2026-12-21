@@ -19,9 +19,11 @@ Generate a churn treemap from git history. Premise: files changed often (high co
 From the target repo:
 
 ```bash
-python3 ~/.claude/skills/codebase-churn/scripts/churn_treemap.py \
+python3 <skill-dir>/scripts/churn_treemap.py \
   -o churn-treemap.svg --report churn-report.md
 ```
+
+`<skill-dir>` is the folder this `SKILL.md` was loaded from; the script ships beside it, so the path holds whether the pack is installed as a plugin or as personal skills.
 
 Open `churn-treemap.svg` in a browser. Hover any tile for path, commit count, lines added/deleted.
 

@@ -137,7 +137,7 @@ Comparing:    week 1 (2026-04-08) → week 2 (2026-04-15)
 Velocity:     8 pts done this period (velocity-relevant 8; raw 11 incl. 3 pts overhead)
 Scope:        +5 pts added, 4 pts wedge consumed → balanced ✅
 WIP shift:    +3 pts in-progress, -2 pts in-review
-Council:      statistics-expert + scrum-master + product-owner ✅
+Council:      statistics-expert + scrum-master + product-owner + knowledge-manager ✅
 Saved:        [sos-week 2.md](Scrum Teams/Aurora/Scrum 📅/INC 28/Sprint 2/reports/sos-week 2.md)
 ```
 
