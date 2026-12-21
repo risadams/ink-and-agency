@@ -5,6 +5,35 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [2.1.0] - 2026-12-21
+
+### Added
+- Audit a skill pack as one system
+- Prepare data-grounded, blameless sprint retros
+- Draft PR/MR descriptions from the branch diff and its ticket
+- Add CONFIG.md and make the timezone a setting
+- Check skill bodies for references that do not resolve
+- Ship the local-markdown tracker as a sibling doc
+
+### Changed
+- Register pr-draft, sprint-retro and skill-audit across the pack
+- Replace author-specific values with run-time config
+- List all ten user-invoked skills; fix example path
+
+### Fixed
+- Put Codex metadata under extensions.com.openai
+- Lead descriptions with what the skill does, then the triggers
+- Overwrite without asking when good-morning is the caller
+- Replace remaining machine paths found by the new lint
+- Repoint skill names that resolve to nothing
+- Resolve the vault root instead of using the git repo
+- Split SKILL.md at 100 lines, not 500
+- Drop the "daily standup prep" trigger
+- Suggest user-invoked skills instead of invoking them
+- Agree on when a rebase may be aborted
+- Repair references to skills, flags, steps and tools that do not exist
+- Finish removing the reference-data step
+
 ## [2.0.0] - 2026-09-23
 
 ### Changed
