@@ -73,9 +73,9 @@ If two or more fail, cut back and re-check. Cap at two passes — a prototype th
 | User need | Delegate via | Notes |
 | :--- | :--- | :--- |
 | A `prototype`-type decision ticket needs resolving | Invoked *by* `work-plan` | `work-plan` charts decision tickets; this skill resolves the prototype-shaped ones |
-| The prototype answered its question — now build it properly | Invoke `implement` | Fold the validated decision in; the prototype's constraints (no tests, no error handling) don't survive the promotion |
+| The prototype answered its question — now build it properly | Suggest the user run `/implement` (user-invoked only) | Fold the validated decision in; the prototype's constraints (no tests, no error handling) don't survive the promotion |
 | The validated logic module needs real tests around it | Invoke `tdd` | Lift the reducer / state machine out first, then build behaviour tests at the agreed seam |
-| The decision should become a written spec | Invoke `plan-to-spec` | Inline the decision-rich prototype snippet (state machine, schema, type shape) into the spec |
+| The decision should become a written spec | Suggest the user run `/plan-to-spec` (user-invoked only) | Inline the decision-rich prototype snippet (state machine, schema, type shape) into the spec |
 | The UI branch needs stronger visual direction than "three different layouts" | Give it a design pass directly | Apply design-system, hierarchy, and accessibility judgement to the winning variant |
 
 **Loop eligibility:** false — a prototype answers one question once; there is nothing to re-run on a schedule.

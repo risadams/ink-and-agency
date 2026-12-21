@@ -68,7 +68,7 @@ Skill: Stepping back. Here's the map of the checkout flow:
 
 - **Run it before you read code, not after.** The map is most useful as orientation. Reading the file first defeats the purpose — you'll just confirm what you noticed.
 - **Be specific about the entry point.** "Explain the checkout flow" gets a better map than "explain the checkout code." Naming a starting symbol or file gives the skill an anchor.
-- **Use it inside other skills' workflows.** `issue-triage` invokes `/codebase-explain` automatically in Phase 2. You can also chain it manually before running `codebase-improve-architecture` for additional grounding.
+- **Use it inside other skills' workflows.** `issue-triage` suggests `/codebase-explain` in Phase 2 when a fuller module map would help (it can't call it: this skill is user-invoked only). You can also chain it manually before running `codebase-improve-architecture` for additional grounding.
 - **Pair with the project's CONTEXT.md.** If the project has a domain glossary, the map will use those terms. If not, the map describes shapes generically — consider adding a CONTEXT.md afterward (use [grill-with-docs](../grill-with-docs/) to draft one).
 
 ## Anti-patterns
@@ -157,7 +157,7 @@ A: The skill is meant to be invoked deliberately, not auto-triggered. That keeps
 ## Related skills
 
 - **[codebase-improve-architecture](../codebase-improve-architecture/)** — once you have a map, this skill helps you decide what to deepen or refactor.
-- **[issue-triage](../issue-triage/)** — Phase 2 invokes `/codebase-explain` automatically when triaging a Jira bug.
+- **[issue-triage](../issue-triage/)** — Phase 2 suggests `/codebase-explain` when triaging a Jira bug needs a fuller module map.
 - **[grill-with-docs](../grill-with-docs/)** — when the project has no CONTEXT.md, use this to draft one. The map quality improves dramatically once domain vocabulary is captured.
 
 ## Files

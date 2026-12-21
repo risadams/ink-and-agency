@@ -55,7 +55,7 @@ If neither is clear from the user's message, ask which they want to triage.
 ```text
 Triage Progress:
 - [ ] Phase 1: Gather issue context
-- [ ] Phase 2: Map suspected code area (codebase-explain)
+- [ ] Phase 2: Map suspected code area
 - [ ] Phase 3: Pull related signals (git, MRs, sibling tickets)
 - [ ] Phase 4: Clarify gaps with the user (grill-me)
 - [ ] Phase 5: Hypothesize root causes (clarity-council)
@@ -81,12 +81,14 @@ Compile a **Context Summary** and present it. Ask if anything important is missi
 
 Identify file paths, modules, error messages, function names, or stack frames mentioned in the issue.
 
-Invoke the `/codebase-explain` skill against the most likely module(s). The goal is a map of:
+Map the most likely module(s) yourself. The goal is a map of:
 - Which modules are involved
 - How they connect (callers, callees)
 - Which seams exist for reproduction
 
 Use `Glob` and `Grep` to confirm files exist and locate the actual symbols. If the issue mentions a stack trace, walk the trace top-down and read each frame's source.
+
+If the user wants a fuller module map, suggest they run `/codebase-explain` (it is user-invoked only, so triage cannot call it) and carry on with your own map meanwhile.
 
 If the suspected area is genuinely unclear from the issue, **stop and ask the user** which subsystem they suspect — guessing wastes context.
 
@@ -123,7 +125,7 @@ context: |
   Repro: {steps if known, else "not yet established"}
   Environment: {where it happens}
 
-  Code map (from codebase-explain):
+  Code map (from Phase 2):
   {paste relevant excerpts of the module map}
 
   Recent activity in suspected area:

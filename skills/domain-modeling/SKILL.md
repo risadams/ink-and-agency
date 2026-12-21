@@ -109,7 +109,7 @@ If two or more fail, fix the artifacts and re-check. Cap at two passes.
 | :--- | :--- | :--- |
 | Stress-test a *plan* against the domain model | Invoke `grill-with-docs` | That skill runs the interview and calls this discipline inline |
 | Name a deepened module in the domain's language | Invoked *by* `codebase-design` / `codebase-improve-architecture` | Resolve the term here, then name the module after it |
-| Turn the settled model into a written spec | Invoke `plan-to-spec` | The glossary supplies the spec's vocabulary |
+| Turn the settled model into a written spec | Suggest the user run `/plan-to-spec` (user-invoked only) | The glossary supplies the spec's vocabulary |
 
 **Loop eligibility:** false — the model sharpens when the design conversation happens, not on a schedule.
 
