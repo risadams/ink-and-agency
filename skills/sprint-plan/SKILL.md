@@ -41,7 +41,7 @@ This skill is the Claude port of the user's "Sprint Plan" prompt template. It ex
 
 | Param | Default | Notes |
 | :--- | :--- | :--- |
-| `Team` | from memory or prompt | Same `reference_default_scrum_team.md` source as sprint-snapshot |
+| `Team` | from memory or prompt | Same `reference_default_scrum_team.md` source as sprint-snapshot; see [CONFIG.md](../CONFIG.md) |
 | `Inc` | latest from `Scrum 📅/INC <N>/` | Scan vault for newest |
 | `Sprint` | latest from `INC <N>/Sprint <N>/` | Scan vault for newest |
 | `Personas` | `statistics-expert,scrum-master,product-owner,infographics-expert` | Comma-separated; `--no-council` disables. `infographics-expert` is included by default per the [always-add-charts feedback](#charts-required-section); their output drops Mermaid charts directly into the report body. |
@@ -172,7 +172,7 @@ If `clarity-council` is unavailable or `--no-council`, render a simpler `## Key 
 
 ### Phase 6 — Render and write
 
-Output path: `{{output_root}}\reports\sprint-plan-{{YYYY-MM-DD}}.md` (Pittsburgh local date). Create `reports/` if missing.
+Output path: `{{output_root}}\reports\sprint-plan-{{YYYY-MM-DD}}.md` (`{{timezone}}` local date — recorded timezone, else the machine's; see [CONFIG.md](../CONFIG.md)). Create `reports/` if missing.
 
 **Re-run semantics:**
 
@@ -227,7 +227,7 @@ If this is the second run today: `Saved: refreshed sprint-plan-2026-04-01.md (si
 - **Carry-over ticket present in previous-end but not in current-start** — surface as a console warning: *"⚠️ JIRA:PROJ-1100 was unclosed at end of Sprint 1 but is not in Sprint 2 start.canvas. Confirm with PO this was intentional (de-scoped, moved to backlog) and not a planning oversight."* Don't fail; record in the report's "Stale-priority check" footnote.
 - **Carry-over ticket re-estimated between sprints** — use the `start.canvas` (current sprint) point value, not the previous-end value. Note the change in the carry-over table: `prev: 3 pts → now: 5 pts`.
 - **Same-day re-run — third+ run** — same as the second: silent overwrite of today's file. The `sprint-plan-latest.md` pointer doesn't need re-updating (it already points to today) but rewrite it anyway for idempotency.
-- **Run on a day spanning a date boundary (after midnight)** — Pittsburgh local date determines the filename. A run started 11:55 PM ET that finishes 12:05 AM ET writes to the date the run *started* — same convention `daily-briefing` uses, prevents off-by-one filenames.
+- **Run on a day spanning a date boundary (after midnight)** — `{{timezone}}` local date determines the filename. A run started at 11:55 PM that finishes at 12:05 AM writes to the date the run *started* — same convention `daily-briefing` uses, prevents off-by-one filenames.
 - **`_team-rules.md` missing** — only declare missing after exhausting all three lookup paths (sprint folder, INC folder, **team root** `Scrum Teams/<Team>/`). The team-root location is canonical for Pyrite; sprint/INC overrides are rare. If genuinely missing across all three, prompt to bootstrap (per [sprint-snapshot/REFERENCE.md](../sprint-snapshot/REFERENCE.md#bootstrap)). Run anyway with empty overhead/wedge if the user picks "Skip"; flag in the console that the report is less accurate.
 - **Wedge ticket key in `_team-rules.md` doesn't appear on the canvas** — surface a warning ("Wedge ticket PROJ-9999 not in sprint — wedge accounting will be skipped this sprint"); continue.
 - **Council unavailable / `--no-council`** — degrade to direct-LLM observations + risks; mark `council_personas: [none]` in the frontmatter so consumers can filter.

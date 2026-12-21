@@ -248,7 +248,7 @@ Exact set the renderer must replace (matches `ConvertTo-TemplateMarkdown` from t
 
 | Placeholder | Source |
 | :--- | :--- |
-| `{{date}}` | `YYYY-MM-DD` Pittsburgh local |
+| `{{date}}` | `YYYY-MM-DD` `{{timezone}}` local |
 | `{{team}}` | TitleCase team name |
 | `{{sprint}}` | `Sprint` arg, integer as string |
 | `{{increment}}` | `Inc` arg, integer as string |

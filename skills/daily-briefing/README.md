@@ -184,7 +184,7 @@ Key constraints:
 - **Never overwrite a daily note silently.** Always confirm — except under `/good-morning`, which overwrites in place by design.
 - **Auto-managed region only on weekly/monthly notes.** Preserves user content outside markers.
 - **Wikilinks only when targets exist** — broken links pollute the graph.
-- **Pittsburgh local time** for all date math (America/New_York).
+- **Local time** for all date math: `{{timezone}}` (recorded, else the machine's zone — see [CONFIG.md](../CONFIG.md)).
 - **Privacy guard** — emails with subjects containing "confidential", "personal", "HR", or "legal" surface as "private email from <sender>" only.
 
 ## FAQ

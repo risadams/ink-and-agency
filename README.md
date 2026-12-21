@@ -32,6 +32,7 @@ ink-and-agency/
 │   ├── clarity-council/         # the decision council — featured skill; LENSES.md holds every lens
 │   ├── ... (see CATEGORIES.md for all 80 grouped by category)
 │   ├── CATEGORIES.md            # Browsable index of all skills by category
+│   ├── CONFIG.md                # Per-user values (vault root, Jira project, timezone…): keys and how skills resolve them
 │   ├── FLOWS.md                 # How skills chain into flows (which-skill routes on this)
 │   ├── PORTABILITY.md           # How to interpret Claude tool names on other hosts
 │   └── SELF-EVOLVE.md           # The self-evolution contract every skill's footer points to

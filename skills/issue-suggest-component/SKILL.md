@@ -39,7 +39,7 @@ Suggest a focused set of Jira components for a ticket — adding only what's cle
 | Trigger | Mode | Behavior |
 | --- | --- | --- |
 | `/issue-suggest-component PROJ-1234` | **Single** | Deep context gather + suggest + per-change confirm |
-| `/issue-suggest-component` (no key) | **Bulk** | Loop highest-key-first, max 250 open tickets in the default project (resolved from memory: `reference_jira_default_project.md`) |
+| `/issue-suggest-component` (no key) | **Bulk** | Loop highest-key-first, max 250 open tickets in the default project (resolved per [CONFIG.md](../CONFIG.md): `reference_jira_default_project.md`) |
 | `/issue-suggest-component ABC` (project key only) | **Bulk** | Same as bulk, override project |
 
 If the input is ambiguous, ask once.

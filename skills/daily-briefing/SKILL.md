@@ -50,21 +50,18 @@ Personal daily briefing. Read-only by default for the report; calendar focus-blo
 
 The skill needs the **Obsidian vault root** to read prior notes and write new ones. It is referenced throughout this document as `{{vault_root}}` — never hardcode a path.
 
-Resolve `{{vault_root}}` once at the start of every run, in this order:
+Resolve `{{vault_root}}` and `{{timezone}}` once at the start of every run, as [CONFIG.md](../CONFIG.md) describes (vault key: `reference_obsidian_vault.md`, line `**Vault root:**`; timezone falls back to the machine's local zone without asking).
 
-1. **Loaded memory.** Scan the auto-loaded `MEMORY.md` index and any reference memories already in context for a `**Vault root:**` line (or equivalent key like `vault_root:` / `obsidian_vault:`). The canonical entry is `reference_obsidian_vault.md` — its first content line reads `**Vault root:** <absolute path>`. Use that path verbatim.
-2. **Memory file lookup.** If the index references a vault memory (e.g. `[Obsidian vault](reference_obsidian_vault.md)`) but the file isn't already loaded, `Read` it and extract the `**Vault root:**` value.
-3. **Prompt the user.** If neither of the above yields a path, ask via `AskUserQuestion`:
+1. **Look it up** in the host's persistent notes. Use the path verbatim.
+2. **Prompt the user.** If the lookup yields no path, ask via `AskUserQuestion`:
    *"I need your Obsidian vault root path to save the daily briefing. What's the absolute path? (e.g. `C:\Users\you\Documents\my-vault\`)"*
    Single-select with one option — `Other` lets the user type the path.
-4. **Persist the answer.** After receiving a user-provided path, save it to memory so future runs skip the prompt:
-   - If `reference_obsidian_vault.md` exists, `Read` it, update the `**Vault root:**` line, and `Write` it back.
-   - If it does not exist, create it with frontmatter (`name: obsidian-vault-root`, `type: reference`, short description) and a `**Vault root:**` body line, then add a one-line entry to `MEMORY.md`: `- [Obsidian vault root](reference_obsidian_vault.md) -- vault base path used by daily-briefing`.
-5. **Validate.** Verify `{{vault_root}}` exists with a single `Glob("{{vault_root}}/*")`. If empty or errors, surface the failure and re-prompt — do not write to a non-existent path.
+3. **Record the answer** under the same key so future runs skip the prompt (CONFIG.md step 3).
+4. **Validate.** Verify `{{vault_root}}` exists with a single `Glob("{{vault_root}}/*")`. If empty or errors, surface the failure and re-prompt — do not write to a non-existent path.
 
 After resolution, every path literal below uses `{{vault_root}}` as the prefix.
 
-**Daily note path:** `{{vault_root}}\📅\YYYY\MM\YYYY-MM-DDD.md` — Pittsburgh local date, with a literal `D` prefix on the **day component only** (e.g., `2026\05\2026-05-D05.md` for May 5, 2026).
+**Daily note path:** `{{vault_root}}\📅\YYYY\MM\YYYY-MM-DDD.md` — `{{timezone}}` local date, with a literal `D` prefix on the **day component only** (e.g., `2026\05\2026-05-D05.md` for May 5, 2026).
 
 **Weekly note path:** `{{vault_root}}\📅\YYYY\MM\YYYY-W{NN}.md` — ISO week-year and week number, month folder follows the week's Monday (e.g., `2026\05\2026-W19.md` for the week of May 4, 2026).
 
@@ -77,10 +74,10 @@ After resolution, every path literal below uses `{{vault_root}}` as the prefix.
 Find the most recent prior daily note so the window covers everything since the last run — gaps from weekends, alternating Fridays off, holidays, and vacations all collapse to a single catch-up briefing.
 
 1. `Glob("{{vault_root}}/📅/**/[0-9][0-9][0-9][0-9]-[0-9][0-9]-D[0-9][0-9].md")` — enumerate all daily notes.
-2. Parse the date from each filename (`YYYY-MM-DDD.md` → `YYYY-MM-DD`). Filter to dates **strictly before today** (Pittsburgh local).
+2. Parse the date from each filename (`YYYY-MM-DDD.md` → `YYYY-MM-DD`). Filter to dates **strictly before today** (`{{timezone}}` local).
 3. Pick the maximum (most recent) date — call it `last_run_date`.
 4. Compute `window_start`:
-   - **Default** — `last_run_date` at 06:00 America/New_York (right before that morning's briefing was generated).
+   - **Default** — `last_run_date` at 06:00 `{{timezone}}` (right before that morning's briefing was generated).
    - **No prior note found**, or the most recent note is older than **14 days** — fall back to 24h before now and tell the user "no recent prior note within 14 days; using 24h fallback window."
    - **Cap at 14 days** even if a prior note exists further back, to avoid blowing context. Warn the user when capping.
 5. Compute `gap_days = today - last_run_date`. If `gap_days > 1`, this is a **backfill briefing** — note that in the executive summary and label the email section with the actual date range.
@@ -258,7 +255,7 @@ A plain-bullet schedule table does NOT satisfy #1 — the gantt is required in a
 
 **Save to vault:**
 
-1. Compute Pittsburgh date: `YYYY`, `MM`, `YYYY-MM-DD`.
+1. Compute the `{{timezone}}` date: `YYYY`, `MM`, `YYYY-MM-DD`.
 2. Create folders if missing — single command: `mkdir -p "{{vault_root}}/📅/YYYY/MM"` (forward slashes work in bash on Windows; the 📅 emoji is preserved).
 3. Target file: `{{vault_root}}/📅/YYYY/MM/YYYY-MM-DDD.md` — the `D` prefix goes on the **day component only**, not the year/month and not the folder names. Example for May 5, 2026: `2026/05/2026-05-D05.md`.
 4. **Do not overwrite an existing file silently.** If it exists, `Read` it first and ask the user via `AskUserQuestion` whether to overwrite, append a new section (e.g., `## Afternoon update — HH:MM`), or skip the save. **Exception:** when `good-morning` is the caller, overwrite in place without asking — invoking `/good-morning` is the user's consent.
@@ -273,7 +270,7 @@ After the daily note is saved, regenerate the weekly rollup. Full template, ISO-
 
 **Workflow:**
 
-1. Compute ISO week-year, ISO week number, and the Monday→Friday dates for this week (Pittsburgh time).
+1. Compute ISO week-year, ISO week number, and the Monday→Friday dates for this week (`{{timezone}}`).
 2. Compute the weekly file path: `📅/YYYY/MM/YYYY-W{NN}.md` where `MM` = month of the Monday.
 3. Ensure the month folder exists (`mkdir -p`).
 4. For each Mon–Fri date, check if `📅/YYYY/MM/YYYY-MM-D{DD}.md` exists; if so, `Read` it and extract every `- [ ]` line (unchecked only). Also `Glob("Scrum Teams/**/YYYY-MM-DD.md")` for the same date to collect team daily notes (parse team/INC/sprint from the path per step 5).
@@ -290,7 +287,7 @@ After the weekly note is saved, regenerate the monthly rollup. Full template, we
 
 **Workflow:**
 
-1. Compute the current calendar year and month (Pittsburgh time).
+1. Compute the current calendar year and month (`{{timezone}}`).
 2. Compute the monthly file path: `📅/YYYY/YYYY-M{MM}.md` — this lives in the **year folder**, not a month subfolder.
 3. Ensure the year folder exists (`mkdir -p`).
 4. Determine which weeks to include: all ISO weeks whose **Monday** falls in the current month, plus one trailing week for forward visibility (typically 5 entries; 6 if the month has 5 in-month Mondays).
@@ -350,7 +347,7 @@ Present the returned proposal table to the user, then ask via `AskUserQuestion` 
 - **Drafts only for calendar blocks.** Use `outlook_create_meeting_draft` (opens for review); never auto-send or auto-create finalized appointments.
 - **Confirm before drafting.** Always ask which proposed blocks to create — don't batch all.
 - **Respect privacy.** If an email subject contains "confidential", "personal", "HR", or "legal", surface only "private email from <sender>" without subject details.
-- **Time math.** All times reported in **local time** (America/New_York — EST/EDT, observes DST). Outlook returns local; if any value comes back in UTC or another zone, convert before display. When computing "24 hours ago", anchor on current Pittsburgh wall-clock time.
+- **Time math.** All times reported in **local time** (`{{timezone}}`, from [CONFIG.md](../CONFIG.md)). Outlook returns local; if any value comes back in UTC or another zone, convert before display. When computing "24 hours ago", anchor on current Pittsburgh wall-clock time.
 - **Unavailable MCP.** If `mcp__outlook__*` tools fail, tell the user the Outlook MCP isn't responsive and stop — don't fabricate a briefing.
 
 ## Edge cases

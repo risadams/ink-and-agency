@@ -55,7 +55,7 @@ Each day's section may include a `👥 Teams:` sub-bullet listing the scrum-team
 - [[YYYY-MM-D{Fri-day}]] *(Fri)*
   - [ ] {{...}}
 
-*Rollup generated {{YYYY-MM-DD HH:MM}} America/New_York from daily notes that exist for this week. Days with no daily note yet show no items.*
+*Rollup generated {{YYYY-MM-DD HH:MM}} {{timezone}} from daily notes that exist for this week. Days with no daily note yet show no items.*
 
 <!-- end:auto-managed -->
 

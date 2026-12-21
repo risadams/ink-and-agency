@@ -24,7 +24,7 @@ Read-only scan of open issues in a Jira project to surface likely duplicates. Ou
 
 ## Input
 
-- **Project key** — resolved from memory (`reference_jira_default_project.md` → `**Default Jira project key:**`). If that memory entry is missing, prompt via `AskUserQuestion` for the key and save the answer back to that file before proceeding. Accept a per-invocation override if the user provides one (`/issue-dup-find ABC` or "find duplicates in PROJ") — the override always wins.
+- **Project key** — resolved per [CONFIG.md](../CONFIG.md) (`reference_jira_default_project.md` → `**Default Jira project key:**`). If that memory entry is missing, prompt via `AskUserQuestion` for the key and save the answer back to that file before proceeding. Accept a per-invocation override if the user provides one (`/issue-dup-find ABC` or "find duplicates in PROJ") — the override always wins.
 - **Output destination** — chat by default. If the user specifies a file path (e.g. `./dups.md`), also write the report there.
 
 If the user message is ambiguous, confirm the project key and output destination once before proceeding.

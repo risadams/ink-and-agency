@@ -6,7 +6,7 @@ Each daily run of the `daily-briefing` skill regenerates the monthly rollup. Lik
 
 `📅/YYYY/YYYY-M{MM}.md`
 
-- `YYYY` = calendar year (Pittsburgh local)
+- `YYYY` = calendar year (`{{timezone}}` local)
 - `MM` = zero-padded calendar month (`01`–`12`)
 - File lives in the **year folder**, *not* in a month subfolder (this differs from daily and weekly notes)
 - Example: May 2026 → `📅/2026/2026-M05.md`
@@ -56,7 +56,7 @@ Each week may include a `👥 Teams active:` sub-bullet listing the distinct **T
 - [[YYYY-W{NN5}]] *(Mon DD – Fri DD)*  *(forward look)*
   - {{...}}
 
-*Rollup generated {{YYYY-MM-DD HH:MM}} America/New_York from weekly notes that exist for this month. Weeks with no weekly note yet show no items.*
+*Rollup generated {{YYYY-MM-DD HH:MM}} {{timezone}} from weekly notes that exist for this month. Weeks with no weekly note yet show no items.*
 
 <!-- end:auto-managed -->
 

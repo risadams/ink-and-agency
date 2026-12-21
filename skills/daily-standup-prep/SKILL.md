@@ -71,12 +71,13 @@ JIRA base, Confluence base, GitLab base + group, vault root, and template path a
 | `{{confluence_space}}` | `reference_confluence_default_space.md` | No default — prompt on first run |
 | `{{default_team}}` | `reference_default_scrum_team.md` (shared with `sprint-snapshot`) | No default — prompt on first run |
 | `{{git_repo_path}}` | `reference_git_repo_path.md` (`**Git repo path:**` line) | No default — prompt on first run; skip git commits if the user has none |
-| `{{gitlab_group}}` | `reference_gitlab_group.md` (`**GitLab group id:**` line) | no default — prompt on first run |
+| `{{gitlab_group}}` | `reference_gitlab_config.md` (`**GitLab group id:**` line) | no default — prompt on first run |
+| `{{timezone}}` | `reference_timezone.md` (`**Timezone:**` line) | The machine's local timezone — don't prompt |
 | `{{template_path}}` | derived | `{{vault_root}}\🗃Templates\Standup.md` (no separate memory) |
 | `{{rosters_dir}}` | derived | `{{vault_root}}\Scrum Teams\_rosters\` |
 | `{{output_root}}` | derived | `{{vault_root}}\Scrum Teams\` (per-team subfolder appended later) |
 
-If a memory file is missing or its value is `<unset>`, **prompt once via `AskUserQuestion`** with the PS-script default as the recommended option, then write the answer back so the next run skips the prompt. Same pattern as `daily-briefing`.
+If a memory file is missing or its value is `<unset>`, **prompt once via `AskUserQuestion`** with the PS-script default as the recommended option, then write the answer back so the next run skips the prompt. The full contract is [CONFIG.md](../CONFIG.md).
 
 ## Roster bootstrap (first-run only)
 
@@ -114,7 +115,7 @@ Resolve every `{{placeholder}}` per the table above. Load the roster CSV into a 
 
 ### Phase 2 — Window + JQL
 
-- `activity_since` = midnight (Pittsburgh local) `DaysToLookBack` days ago.
+- `activity_since` = midnight (`{{timezone}}` local) `DaysToLookBack` days ago.
 - `since_iso` = `YYYY-MM-DDTHH:mm:ssZ` for GitLab/Confluence cutoffs.
 - `since_date` = `YYYY-MM-DD` for `git log --since`.
 - If `JQL` arg is empty: build `project = {{jira_project}} AND updated >= startOfDay(-{N}d)` where `N = DaysToLookBack`.
@@ -169,7 +170,7 @@ Each placeholder in the template gets a string built from the matched data. Form
 ### Phase 6 — Substitute and write
 
 1. `Read` `{{template_path}}`. The template is the user's master Standup template — never modify it.
-2. Replace placeholders **in this exact set** (matches the PS `ConvertTo-TemplateMarkdown` function plus the three Phase 4.5 additions): `{{date}}`, `{{team}}`, `{{sprint}}`, `{{increment}}`, `{{talking_order}}`, `{{jira_state}}`, `{{jira_issues}}`, `{{git_updates}}`, `{{confluence_updates}}`, `{{gitlab_updates}}`, `{{burndown_chart}}`, `{{forecast_note}}`, `{{scrum_suggestions}}`. Date format `YYYY-MM-DD` (Pittsburgh local). Team name written **TitleCase** (first char upper, rest lower) to match the PS `$formattedTeam` line. The three pulse placeholders are no-ops if the user's template doesn't reference them — the substitution still runs cleanly. Note this once when a template lacks them so the user knows to add them if they want the pulse rendered (e.g. under a `## Sprint Pulse` heading containing `{{burndown_chart}}`, then `### Forecast` `{{forecast_note}}`, then `### Suggestions` `{{scrum_suggestions}}`).
+2. Replace placeholders **in this exact set** (matches the PS `ConvertTo-TemplateMarkdown` function plus the three Phase 4.5 additions): `{{date}}`, `{{team}}`, `{{sprint}}`, `{{increment}}`, `{{talking_order}}`, `{{jira_state}}`, `{{jira_issues}}`, `{{git_updates}}`, `{{confluence_updates}}`, `{{gitlab_updates}}`, `{{burndown_chart}}`, `{{forecast_note}}`, `{{scrum_suggestions}}`. Date format `YYYY-MM-DD` (`{{timezone}}` local). Team name written **TitleCase** (first char upper, rest lower) to match the PS `$formattedTeam` line. The three pulse placeholders are no-ops if the user's template doesn't reference them — the substitution still runs cleanly. Note this once when a template lacks them so the user knows to add them if they want the pulse rendered (e.g. under a `## Sprint Pulse` heading containing `{{burndown_chart}}`, then `### Forecast` `{{forecast_note}}`, then `### Suggestions` `{{scrum_suggestions}}`).
 3. Compute output path: `{{vault_root}}\Scrum Teams\<TeamTitleCase>\Scrum 📅\INC {Inc}\Sprint {Sprint}\YYYY-MM-DD.md` — note the `📅` emoji is preserved literally; forward slashes work fine in bash on Windows.
 4. `mkdir -p` the parent directory.
 5. **Never overwrite silently.** If the file exists, `Read` it, then `AskUserQuestion`: `Overwrite` / `Append as ## Re-run HH:MM section` / `Skip save`.
@@ -209,7 +210,7 @@ Saved: <markdown link>
 - **Confirm before persisting to memory.** When populating an `<unset>` value (GitLab base URL, etc.), use the PS-script default as the recommended option but let the user override before writing.
 - **Wikilinks for team members only when the vault person note exists.** Use `Glob("{{vault_root}}/🤼 Team/**/@*.md")` to verify before writing `[[@First Last]]`. If the vault has no canonical note for a roster member, render plain text — don't pollute the graph with broken links.
 - **TitleCase team names in output.** `pyrite` → `Pyrite` (first char upper, rest lower) — matches the PS `$formattedTeam` line so vault paths and frontmatter stay consistent.
-- **Pittsburgh local time.** All `Date` columns and the filename use America/New_York. The `git log` `%aI` and ISO timestamps from Jira/GitLab/Confluence are converted before display.
+- **Local time (`{{timezone}}`).** All `Date` columns and the filename use it. The `git log` `%aI` and ISO timestamps from Jira/GitLab/Confluence are converted before display.
 - **Section toggle semantics match the PS script.** Skipping a section (e.g., `--no-gitlab`) means: don't gather, don't fetch, and substitute an empty string for the placeholder — the template still resolves cleanly.
 - **No fabricated data.** If an MCP fails, surface the failure in the console summary and put a `_<system> unavailable_` note in the corresponding section. Do not invent.
 - **Sprint pulse is delegated, never inlined.** The `daily` snapshot must come from `sprint-snapshot` and the burndown/forecast/suggestions must come from `clarity-council`'s three pinned personas. Do not author burndown charts, forecasts, or scrum-master suggestions inline — that bypasses the persona constraints (infographics-expert's chartjunk rules, statistics-expert's confidence-band requirement, etc.) that make these artifacts trustworthy.

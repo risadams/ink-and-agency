@@ -61,6 +61,7 @@ JIRA project key, vault root, GitLab base, default team, capacity, and velocity 
 | `{{jira_project}}` | `reference_jira_default_project.md` | `PROJ` |
 | `{{default_team}}` | `reference_default_scrum_team.md` (create if missing) | Prompt once — recommend `Aurora` (matches PS script default), then persist |
 | `{{story_points_field}}` | `reference_jira_default_project.md` (`**Story Points field:**` line) | No default — prompt on first run (find it with a Jira field search for "Story Points"), then persist |
+| `{{timezone}}` | `reference_timezone.md` (`**Timezone:**` line) | The machine's local timezone — don't prompt |
 | `{{rosters_dir}}` | derived | `{{vault_root}}\Scrum Teams\_rosters\` |
 | `{{output_root}}` | derived | `{{vault_root}}\Scrum Teams\<Team>\Scrum 📅\INC <Inc>\Sprint <Sprint>\` |
 | `{{sprint_config}}` | derived | `{{output_root}}\_sprint.md` (frontmatter holds capacity / start / end / last_velocity / avg_velocity) |
@@ -115,7 +116,7 @@ Resolve every `{{placeholder}}` per the table above. Load the roster CSV using t
 
 **Auto-derive `Phase`** (unless user overrode):
 
-| Days since `StartDate` (Pittsburgh local) | Phase |
+| Days since `StartDate` (`{{timezone}}` local) | Phase |
 | :--- | :--- |
 | ≤ 0 | `start` |
 | 1–7 | `week 1` |
@@ -228,7 +229,7 @@ Saved:      [week 1.canvas](Scrum Teams/Aurora/Scrum 📅/INC 28/Sprint 2/week 1
 - **Never overwrite an existing canvas or markdown summary silently.** Always confirm via `AskUserQuestion`.
 - **Confirm before persisting to memory or to the sprint config note.** When populating a missing value, use the PS-script default as the recommended option but let the user override before writing.
 - **Phase label is preserved literally** including the space (`week 1`, not `week-1`) — the PS script's filenames are the canonical convention and other tools may consume them.
-- **Pittsburgh local time** for snapshot timestamps and phase derivation. Jira `updated` cutoffs use ISO date (`YYYY-MM-DD`).
+- **`{{timezone}}` local time** for snapshot timestamps and phase derivation. Jira `updated` cutoffs use ISO date (`YYYY-MM-DD`).
 - **No fabricated data.** If Jira fails, surface the failure in the console summary and abort. Do not invent issues. (Unlike daily-standup-prep, partial outputs aren't useful here — a snapshot must reflect real Jira state.)
 - **Wikilinks for team members only when the vault person note exists.** Use `Glob("{{vault_root}}/🤼 Team/**/@*.md")` to verify before writing `[[@First Last]]`. Fall back to bold plain text otherwise — never invent a wikilink.
 - **`JIRA:KEY` for issue references.** This is the Obsidian Jira plugin's auto-link convention — do not wrap in a wikilink, do not add the URL inline.

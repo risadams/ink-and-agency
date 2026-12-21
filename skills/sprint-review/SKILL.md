@@ -42,7 +42,7 @@ This skill is the Claude port of the user's "Sprint Review" prompt template. Pai
 
 | Param | Default | Notes |
 | :--- | :--- | :--- |
-| `Team` | from memory or prompt | Same source as sprint-snapshot |
+| `Team` | from memory or prompt | Same source as sprint-snapshot; see [CONFIG.md](../CONFIG.md) |
 | `Inc` | latest from `Scrum 📅/INC <N>/` | |
 | `Sprint` | latest from `INC <N>/Sprint <N>/` | |
 | `From` | `start` | Canvas filename to compare from |

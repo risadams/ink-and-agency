@@ -91,7 +91,7 @@ The seven-phase pipeline runs per team; see [REFERENCE.md](REFERENCE.md) for the
 | Phase | Does |
 | :--- | :--- |
 | 1. Config + roster | Resolve every `{{placeholder}}` from memory; load roster into member records |
-| 2. Window + JQL | Compute the lookback window (Pittsburgh local); auto-build JQL if none given |
+| 2. Window + JQL | Compute the lookback window (`{{timezone}}` local); auto-build JQL if none given |
 | 3. Gather (parallel) | Jira issues/changelogs/comments, GitLab MRs/pipelines, Confluence pages, Git log |
 | 4. Match | 8-strategy identity cascade `(email, displayName, username)` → flag `HasActivity` |
 | 4.5. Sprint pulse | `sprint-snapshot --phase daily` → read `_snapshots.jsonl` → `clarity-council` (burn-up + forecast + suggestions) |
