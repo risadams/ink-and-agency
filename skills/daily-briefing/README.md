@@ -13,7 +13,6 @@ Invoke this skill by:
 - Saying any of these in chat:
   - "daily briefing"
   - "morning briefing"
-  - "daily standup prep"
 - Running the slash command: `/daily-briefing`
 
 ## What it does
