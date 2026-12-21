@@ -1,6 +1,6 @@
 # Issue Story-Point Estimator
 
-Read-only story-point estimate for a Jira ticket via context gathering and a multi-persona scrum-poker session. The skill pulls the ticket plus its related context, calibrates against historical actuals from a reference dataset, runs four personas through a clarity-council "play your card" round, and returns a Fibonacci estimate with reasoning — without touching the ticket.
+Read-only story-point estimate for a Jira ticket via context gathering and a multi-persona scrum-poker session. The skill pulls the ticket plus its related context, calibrates against similar completed tickets in Jira, runs four personas through a clarity-council "play your card" round, and returns a Fibonacci estimate with reasoning — without touching the ticket.
 
 ## Why this exists
 
@@ -18,7 +18,7 @@ Invoke this skill by:
 
 ## What it does
 
-The skill takes a Jira ticket key, gathers the ticket plus related context (parent epic, linked tickets, Confluence pages, similar completed work), loads a reference dataset of historical actuals for calibration, runs a four-persona scrum-poker session via clarity-council, and returns a Fibonacci estimate (1, 2, 3, 5, 8, 13, 21) with rationale and risk factors. It does **not** write the estimate back to the ticket.
+The skill takes a Jira ticket key, gathers the ticket plus related context (parent epic, linked tickets, Confluence pages, similar completed work), uses the similar completed tickets as calibration, runs a four-persona scrum-poker session via clarity-council, and returns a Fibonacci estimate (1, 2, 3, 5, 8, 13, 21) with rationale and risk factors. It does **not** write the estimate back to the ticket.
 
 ### Inputs
 
@@ -26,13 +26,12 @@ The skill takes a Jira ticket key, gathers the ticket plus related context (pare
 
 ### Outputs
 
-- A markdown estimate report containing: recommended Fibonacci value, scrum-poker results table (one row per persona), 2-3 sentence rationale, risk factors, and a comparable-tickets table sourced from [REFERENCE_DATA.md](REFERENCE_DATA.md).
+- A markdown estimate report containing: recommended Fibonacci value, scrum-poker results table (one row per persona), 2-3 sentence rationale, risk factors, and the closest comparable completed tickets found in Jira.
 
 ### External systems used
 
 - Jira (read only — `jira_get_issue`, `jira_get_comments`, `jira_get_changelog`, `jira_search`, `jira_get_epic_issues`)
 - Confluence (read only — `confluence_search`, `confluence_get_page`)
-- Local filesystem (reads `REFERENCE_DATA.md` for calibration)
 
 ## How to use it
 
@@ -46,8 +45,8 @@ Skill: [Step 1] Pulled WEB-7890.
        Summary: "Add Apple Pay option to mobile checkout"
 
        [Step 2] Parent epic: WEB-7000 (mobile-payments-q2). 2 linked stories.
-       [Step 3] Loaded reference data — keyword "Apple Pay" anchors at 5 SP.
-       [Step 4] Council deliberating...
+                Closest Done comparable: WEB-6240 (Google Pay, 5 SP).
+       [Step 3] Council deliberating...
 
        ## Story Point Estimate: WEB-7890
 
@@ -69,8 +68,7 @@ Skill: [Step 1] Pulled WEB-7890.
 ## Getting the most out of it
 
 - **Run before the planning meeting, not in place of it.** The estimate anchors discussion. If the team's gut disagrees with the skill's number, that disagreement is the actual conversation worth having.
-- **Keep [REFERENCE_DATA.md](REFERENCE_DATA.md) current.** The calibration is only as good as the comparables. Add representative tickets at each Fibonacci level after each retrospective; remove ones that have aged out.
-- **Trust the keyword anchors.** If the ticket summary contains a strong keyword signal (e.g., "smoke test", "STIG upgrade", "investigate"), the keyword table has empirical authority — let it pull the estimate before the council debates.
+- **Keep team labels on Done tickets.** The comparables are found by label; a ticket closed without one is invisible to future estimates.
 - **Watch for split-pressure.** When the council recommends 13 or 21, that's usually a signal the ticket should be split rather than estimated. Read the rationale before accepting.
 
 ## Anti-patterns
@@ -79,25 +77,25 @@ What this skill will NOT do, or what to avoid:
 
 - ❌ **Write the estimate back to the ticket.** The skill is strictly read-only. Update story points yourself in Jira after team agreement.
 - ❌ **Estimate epics or features.** The skill targets atomic work items (Story, Task, Bug). For features, use [issue-feature-breakdown](../issue-feature-breakdown/) first to decompose, then estimate each piece.
-- ❌ **Replace the team's velocity.** A 5-SP ticket means "about 5 days of flow time for this team based on history." Other teams calibrate differently — port the reference data before relying on cross-team estimates.
+- ❌ **Replace the team's velocity.** A 5-SP ticket means "about 5 days of flow time for this team based on history." Other teams calibrate differently — compare against that team's own Done tickets before relying on cross-team estimates.
 - ❌ **Treat 21 as a real estimate.** Per the council's rules, 21 means "we don't know enough to estimate this." Take it as a signal to split or spike, not as a number to commit to.
 
 ## Examples
 
-### Example: A "smoke test" keyword anchor
+### Example: A strong comparable
 
 ```text
 You: estimate ABC-456
 
 Skill: Summary: "Smoke test new login flow before release"
-       Keyword anchor: "smoke test" → 1 SP (per REFERENCE_DATA.md)
+       Similar Done tickets: 4 "smoke test" tickets, all 1 SP.
        Council confirms.
 
        **Recommended: 1 story point**
        Reasoning: Smoke tests historically resolve in <1 day. No dependencies surfaced.
 ```
 
-Strong keyword signals short-circuit the council debate.
+When the comparables agree, the council debate is short.
 
 ### Example: Council disagreement, split recommended
 
@@ -126,13 +124,12 @@ When QA plays a 21, the skill recommends decomposition rather than committing to
 
 ## Internals
 
-The skill follows a 5-step workflow:
+The skill follows a 4-step workflow:
 
 1. **Gather ticket context** — issue, comments, changelog (so prior estimates and debates are visible).
 2. **Gather related context** — parent epic, linked tickets, Confluence references, similar completed tickets matching team labels (`emerald`, `pyrite`, etc.) or category labels (`POAM`, `sp-candidate`).
-3. **Load reference data** — reads [REFERENCE_DATA.md](REFERENCE_DATA.md) for representative tickets at each Fibonacci level, keyword anchors, and team estimation profiles.
-4. **Run scrum-poker council** — invokes `/clarity-council` with `scrum-master`, `tech-lead`, `senior-developer`, `qa-engineer` personas; each plays a Fibonacci card independently before group synthesis.
-5. **Present estimate** — recommended value, per-persona reasoning, risk factors, and comparable-ticket table.
+3. **Run scrum-poker council** — invokes `/clarity-council` with `scrum-master`, `tech-lead`, `senior-developer`, `qa-engineer` personas; each plays a Fibonacci card independently before group synthesis.
+4. **Present estimate** — recommended value, per-persona reasoning, risk factors, and comparable-ticket table.
 
 Key constraints:
 
@@ -145,7 +142,7 @@ Key constraints:
 **Q: Why is my project's estimate different from another team's for the same kind of work?**
 A: Story points are a team-local measure of flow time, not a universal complexity unit. Different teams have different review queues, deployment cadences, and coordination overhead. Don't normalize across teams.
 
-**Q: What if the ticket has no comparable in REFERENCE_DATA.md?**
+**Q: What if the ticket has no comparable completed ticket?**
 A: The council still deliberates from first principles using ticket scope and acceptance criteria. The estimate may be noisier — flag it as low-confidence and consider a spike.
 
 **Q: Can I get a non-Fibonacci estimate?**
@@ -157,9 +154,8 @@ A: Yes — if SP was previously set and changed, the council will note it as evi
 ## Related skills
 
 - **[issue-feature-breakdown](../issue-feature-breakdown/)** — for features (vs atomic stories), decompose first then estimate each piece.
-- **[clarity-council](../clarity-council/)** — Step 4 invokes this directly. Use standalone when you want the same panel to estimate something that isn't a Jira ticket.
+- **[clarity-council](../clarity-council/)** — Step 3 invokes this directly. Use standalone when you want the same panel to estimate something that isn't a Jira ticket.
 
 ## Files
 
 - **[SKILL.md](SKILL.md)** — Skill entry point (instructions Claude follows)
-- **[REFERENCE_DATA.md](REFERENCE_DATA.md)** — Historical calibration data: representative tickets per Fibonacci level, keyword anchors, team profiles

@@ -39,9 +39,8 @@ This is a **read-only** operation. Never update the ticket.
 Estimate Progress:
 - [ ] Step 1: Gather ticket context from Jira
 - [ ] Step 2: Gather related context (feature, linked tickets, Confluence)
-- [ ] Step 3: Load reference data for calibration
-- [ ] Step 4: Run scrum-poker council session
-- [ ] Step 5: Present estimate with rationale
+- [ ] Step 3: Run scrum-poker council session
+- [ ] Step 4: Present estimate with rationale
 ```
 
 ### Step 1: Gather ticket context
@@ -73,9 +72,9 @@ context: |
   {Feature/epic summary if available}
   {Key linked ticket summaries}
   
-  Reference calibration:
-  {Summary of relevant reference data from REFERENCE_DATA.md — 
-    include the representative tickets at the 2-3 most likely SP levels}
+  Comparable completed tickets:
+  {The similar Done tickets found in Step 2, with their story points —
+    favour those at the 2-3 most likely SP levels}
 
 desired_outcome: >
   A Fibonacci story point estimate (1, 2, 3, 5, 8, 13, or 21) with rationale.
@@ -101,7 +100,7 @@ depth: standard
 
 **Persona overrides for scrum poker:**
 
-- **scrum-master**: Focus on historical velocity, team capacity, and whether this fits cleanly into a sprint. Compare against reference data for similar tickets. Watch for estimation anti-patterns (artificial splitting, optimism bias).
+- **scrum-master**: Focus on historical velocity, team capacity, and whether this fits cleanly into a sprint. Compare against the similar completed tickets from Step 2. Watch for estimation anti-patterns (artificial splitting, optimism bias).
 - **tech-lead**: Focus on technical complexity, unknowns, dependencies, and coordination tax. Flag if this crosses team boundaries or requires environment access.
 - **senior-developer**: Focus on implementation effort — lines of code, number of files, testing complexity, review burden. Be concrete about what "done" looks like.
 - **qa-engineer**: Focus on test coverage needed, edge cases, regression risk, and validation effort. Flag if testing requires a deployed environment or special access.
@@ -127,7 +126,7 @@ Format the output as:
 ### Why {N} points
 
 {2-3 sentences synthesizing the council's reasoning. Reference the closest
-comparable ticket from REFERENCE_DATA.md if one exists.}
+comparable completed ticket from Step 2 if one exists.}
 
 ### Risk factors
 
