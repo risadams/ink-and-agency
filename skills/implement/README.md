@@ -89,7 +89,7 @@ Skill: Run plan (auto-detected: prototype):
 - ❌ **Building before the plan is approved.** The run plan is the one mandatory checkpoint — Phase 2 never starts before you sign off on Phase 1.
 - ❌ **Silently skipping a phase.** Every off phase is named in the close-out; "no tests" is a stated outcome, not an omission.
 - ❌ **Fabricating tooling.** Verify off means there's nothing to run — it won't invent a test command; track = nothing means it won't commit.
-- ❌ **Reimplementing the primitives.** Test-first is `/tdd`, review is `/code-review`, MR drafting is `/mr-draft`. This skill orchestrates; it doesn't duplicate them.
+- ❌ **Reimplementing the primitives.** Test-first is `/tdd`, review is `/code-review`, MR drafting is `/mr-draft` (a private skill, if installed). This skill orchestrates; it doesn't duplicate them.
 - ❌ **Refactoring inside the red→green loop.** Refactoring is the review phase's job (per `/tdd`).
 
 ## Related skills
