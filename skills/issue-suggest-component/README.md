@@ -32,7 +32,7 @@ The skill operates in two modes. **Single mode** does a deep context gather (Jir
 ### Outputs
 
 - **Single mode**: per-component confirmation prompts, then a single `jira_update_issue` call applying approved additions.
-- **Bulk mode**: a rolling markdown report at `C:\temp\issue-suggest-component-{PROJECT}-{YYYYMMDD-HHMM}\report.md` with applied / skipped / no-change status per ticket, plus per-ticket prompts for tickets with suggestions.
+- **Bulk mode**: a rolling markdown report at `<temp>/issue-suggest-component-{PROJECT}-{YYYYMMDD-HHMM}/report.md` (system temp directory) with applied / skipped / no-change status per ticket, plus per-ticket prompts for tickets with suggestions.
 
 ### External systems used
 
@@ -89,7 +89,7 @@ What this skill will NOT do, or what to avoid:
 ```text
 You: suggest components
 
-Skill: Project: MYPROJ (from memory) · Scratch: C:\temp\issue-suggest-component-MYPROJ-20260512-1430\
+Skill: Project: MYPROJ (from memory) · Scratch: <temp>/issue-suggest-component-MYPROJ-20260512-1430/
        Loaded 47 existing components. Fetching open tickets...
        250 tickets queued. Looping highest-key-first...
 
@@ -102,7 +102,7 @@ Skill: Project: MYPROJ (from memory) · Scratch: C:\temp\issue-suggest-component
 
        ## Summary
        Applied: 12 · Skipped: 3 · No-change: 235 · New created: 1
-       Report: C:\temp\issue-suggest-component-MYPROJ-20260512-1430\report.md
+       Report: <temp>/issue-suggest-component-MYPROJ-20260512-1430/report.md
        Keep scratch folder? (Yes / No)
 ```
 
