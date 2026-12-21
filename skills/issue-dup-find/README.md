@@ -30,7 +30,7 @@ The skill paginates every open issue in the target project, clusters candidate p
 
 - A grouped markdown **Duplicate Scan Report** in chat with anchor issues, ranked candidate dupes, probability bands, and one-sentence evidence per pair.
 - *Optional*: the same report written to a file on disk.
-- A scratch folder at `C:\temp\issue-dup-find-{PROJECT}-{YYYYMMDD-HHMM}\` containing `issues.json`, `pairs.json`, and `scores.jsonl` for resume-after-failure (auto-cleaned on success).
+- A scratch folder at `<temp>/issue-dup-find-{PROJECT}-{YYYYMMDD-HHMM}/` (system temp directory) containing `issues.json`, `pairs.json`, and `scores.jsonl` for resume-after-failure (auto-cleaned on success).
 
 ### External systems used
 
@@ -44,7 +44,7 @@ A typical session looks like this:
 ```text
 You: find duplicates in WEB
 
-Skill: Project: WEB · Output: chat only · Scratch: C:\temp\issue-dup-find-WEB-20260512-1015\
+Skill: Project: WEB · Output: chat only · Scratch: <temp>/issue-dup-find-WEB-20260512-1015/
        [Phase 1] Fetched 287 open issues...
        [Phase 2] Formed 94 candidate pairs across 41 clusters.
        [Phase 3] Scoring 94 pairs in batches of 25...
@@ -103,10 +103,10 @@ The default project is configurable in `reference_jira_default_project.md` (memo
 ### Example: Save the report to disk
 
 ```text
-You: dedupe issues in PROJ and save to C:\temp\proj-dupes.md
+You: dedupe issues in PROJ and save to ./proj-dupes.md
 
 Skill: ...generates report...
-       Wrote report to C:\temp\proj-dupes.md
+       Wrote report to ./proj-dupes.md
        Scratch folder removed.
 ```
 

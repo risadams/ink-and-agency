@@ -127,7 +127,7 @@ When QA plays a 21, the skill recommends decomposition rather than committing to
 The skill follows a 4-step workflow:
 
 1. **Gather ticket context** — issue, comments, changelog (so prior estimates and debates are visible).
-2. **Gather related context** — parent epic, linked tickets, Confluence references, similar completed tickets matching team labels (`emerald`, `pyrite`, etc.) or category labels (`POAM`, `sp-candidate`).
+2. **Gather related context** — parent epic, linked tickets, Confluence references, similar completed tickets matching the ticket's team or category labels.
 3. **Run scrum-poker council** — invokes `/clarity-council` with `scrum-master`, `tech-lead`, `senior-developer`, `qa-engineer` personas; each plays a Fibonacci card independently before group synthesis.
 4. **Present estimate** — recommended value, per-persona reasoning, risk factors, and comparable-ticket table.
 

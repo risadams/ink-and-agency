@@ -36,12 +36,12 @@ compatibility: claude-code codex opencode
 
 Per-team standup report. Read-only across Jira, GitLab, Confluence, and Git. Writes one markdown file per team to the Obsidian vault.
 
-This skill is a Claude Code port of `D:\powershell-scripting\src\bin\Get-Standup-Report.ps1` — same inputs, same template placeholders, same output path layout, same identity-matching rules. See [REFERENCE.md](REFERENCE.md) for the algorithm and per-section formatter contracts. See [EXAMPLES.md](EXAMPLES.md) for invocation parity with the PS script.
+This skill is a port of the author's `Get-Standup-Report.ps1` PowerShell script — same inputs, same template placeholders, same output path layout, same identity-matching rules. See [REFERENCE.md](REFERENCE.md) for the algorithm and per-section formatter contracts. See [EXAMPLES.md](EXAMPLES.md) for invocation parity with the PS script.
 
 ## Quick start
 
 ```text
-/daily-standup-prep                                 → Pyrite, last 2 days, INC 25 / Sprint 1
+/daily-standup-prep                                 → default team, last 2 days, current INC / sprint
 /daily-standup-prep Onyx                            → single team
 /daily-standup-prep Pyrite,Onyx --days 3 --inc 26   → multi-team, custom window
 /daily-standup-prep --no-gitlab --no-confluence     → toggle sections off
@@ -51,12 +51,12 @@ This skill is a Claude Code port of `D:\powershell-scripting\src\bin\Get-Standup
 
 | Param | Default | Maps to PS |
 | :--- | :--- | :--- |
-| `Teams` | `["Pyrite"]` | `-Teams` (string[]) |
+| `Teams` | `[{{default_team}}]` | `-Teams` (string[]) |
 | `DaysToLookBack` | `2` | `-DaysToLookBack` |
 | `JQL` | auto-built | `-JQL` |
-| `GitRepoPath` | `D:\paas\` | `-GitRepoPath` |
-| `Inc` | `25` | `-Inc` |
-| `Sprint` | `1` | `-Sprint` |
+| `GitRepoPath` | `{{git_repo_path}}` | `-GitRepoPath` |
+| `Inc` | from sprint-config or prompt | `-Inc` |
+| `Sprint` | from sprint-config or prompt | `-Sprint` |
 | `IncludeJiraIssues` / `IncludeGitCommits` / `IncludeGitLabActivity` / `IncludeConfluenceActivity` / `IncludeKanbanDiagram` / `IncludeStandupOrder` | all `true` | same |
 | `IncludeSprintPulse` | `true` | new — runs Phase 4.5 (daily snapshot + council burndown/forecast/suggestions). Toggle off with `--no-sprint-pulse` |
 
@@ -66,9 +66,11 @@ JIRA base, Confluence base, GitLab base + group, vault root, and template path a
 
 | Placeholder | Memory file | Default content / how to populate |
 | :--- | :--- | :--- |
-| `{{vault_root}}` | `reference_obsidian_vault.md` (`**Vault root:**` line) | `C:\Users\chris.adams\dev\gd-pkms\` — already populated |
-| `{{jira_project}}` | `reference_jira_default_project.md` (`**Default Jira project key:**` line) | `PRJ` — already populated |
-| `{{confluence_space}}` | `reference_confluence_default_space.md` | `PP` — already populated |
+| `{{vault_root}}` | `reference_obsidian_vault.md` (`**Vault root:**` line) | No default — prompt on first run |
+| `{{jira_project}}` | `reference_jira_default_project.md` (`**Default Jira project key:**` line) | No default — prompt on first run |
+| `{{confluence_space}}` | `reference_confluence_default_space.md` | No default — prompt on first run |
+| `{{default_team}}` | `reference_default_scrum_team.md` (shared with `sprint-snapshot`) | No default — prompt on first run |
+| `{{git_repo_path}}` | `reference_git_repo_path.md` (`**Git repo path:**` line) | No default — prompt on first run; skip git commits if the user has none |
 | `{{gitlab_group}}` | `reference_gitlab_group.md` (`**GitLab group id:**` line) | no default — prompt on first run |
 | `{{template_path}}` | derived | `{{vault_root}}\🗃Templates\Standup.md` (no separate memory) |
 | `{{rosters_dir}}` | derived | `{{vault_root}}\Scrum Teams\_rosters\` |
@@ -78,13 +80,13 @@ If a memory file is missing or its value is `<unset>`, **prompt once via `AskUse
 
 ## Roster bootstrap (first-run only)
 
-The PS script reads `D:\powershell-scripting\src\bin\Teams\<Team>.csv`. We move ownership of those CSVs into the vault so the user maintains them in one place going forward.
+The PS script reads rosters from a `Teams\<Team>.csv` folder beside the script. We move ownership of those CSVs into the vault so the user maintains them in one place going forward.
 
 For each team in the run:
 
 1. Look for `{{rosters_dir}}\<Team>.csv` (case-insensitive). If present, use it.
-2. If missing **and** `D:\powershell-scripting\src\bin\Teams\<Team>.csv` exists, prompt via `AskUserQuestion`:
-   *"No roster found at `{{rosters_dir}}\<Team>.csv`. Copy from the powershell-scripting repo?"* — options: `Copy (recommended)`, `Use repo path this run only`, `Skip team`.
+2. If missing, prompt via `AskUserQuestion`:
+   *"No roster found at `{{rosters_dir}}\<Team>.csv`. Copy one from an existing roster CSV (give its path)?"* — options: `Copy (recommended)`, `Use repo path this run only`, `Skip team`.
 3. On `Copy`: `mkdir -p "{{rosters_dir}}"`, then copy the file. Tell the user the new path is the canonical location going forward.
 4. If neither path exists, skip the team and warn — do not invent a roster.
 
@@ -117,7 +119,7 @@ Resolve every `{{placeholder}}` per the table above. Load the roster CSV into a 
 - `since_date` = `YYYY-MM-DD` for `git log --since`.
 - If `JQL` arg is empty: build `project = {{jira_project}} AND updated >= startOfDay(-{N}d)` where `N = DaysToLookBack`.
 
-State the chosen window in one short sentence: *"Gathering Pyrite standup for window 2026-05-11 → 2026-05-13 (2-day lookback)."*
+State the chosen window in one short sentence: *"Gathering <Team> standup for window <start> → <end> (2-day lookback)."*
 
 ### Phase 3 — Gather data (parallel)
 

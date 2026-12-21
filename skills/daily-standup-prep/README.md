@@ -21,7 +21,7 @@ For each team in the run, the skill executes a seven-phase pipeline: **(1)** res
 
 ### Inputs
 
-- **Team name(s)** — one or more, e.g. `Pyrite,Onyx`. Defaults to `Pyrite`.
+- **Team name(s)** — one or more, e.g. `Pyrite,Onyx`. Defaults to your recorded default team (asked on first run).
 - **Window + sprint** — `--days` (default 2), `--inc` (default 25), `--sprint` (default 1); JQL is auto-built if not supplied.
 - **Section toggles** — `--no-gitlab`, `--no-confluence`, `--no-sprint-pulse`, etc. — each skips gather + fetch and substitutes an empty placeholder.
 - **A roster CSV per team** — `FullName,Email,Alias,Role,Flags`, maintained in the vault's `_rosters/` dir (bootstrapped from the PS repo on first run).

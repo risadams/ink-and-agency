@@ -6,7 +6,7 @@ Placeholders use `{{double-braces}}` — replace with real content; never write 
 
 ## ⛔ MANDATORY sections — never omit, never silently drop
 
-The following sections are **required on every daily note** and are exempt from the "skip if empty" allowance. They have silently disappeared from real runs before (the chart vanished for 4 consecutive June 2026 notes; see [[feedback_daily_note_mandatory_sections]]). If the underlying data is thin, render a minimal/placeholder version — do NOT drop the section:
+The following sections are **required on every daily note** and are exempt from the "skip if empty" allowance. They are easy to drop without noticing. If the underlying data is thin, render a minimal/placeholder version — do NOT drop the section:
 
 1. **`#### Day at a glance`** — the Mermaid `gantt`. If the calendar is empty, still render the gantt with just the `START`/`END` anchors and a "Open day — no meetings" note. Never replace it with a plain bullet list.
 2. **`#### Email triage at a glance`** — the Mermaid `pie`. If zero emails, render with `"Nothing to triage" : 0` placeholder or a one-line note, but keep the section.

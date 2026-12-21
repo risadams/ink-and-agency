@@ -179,7 +179,7 @@ Use [REPORT_TEMPLATE.md](REPORT_TEMPLATE.md). Lead with the executive summary (3
 
 **Mandatory: every surviving `- [ ]` item from `last_run_date` MUST be run through the phantom-carryover guard (below) BEFORE being rendered in today's note.** The carryover rule produces a *candidate list*; the phantom guard is the *filter* that decides which candidates survive. Skipping the phantom guard is the #1 cause of stale items re-spawning across weeks. Do not render any `- [ ]` carryover bullet that has not been age-scored and signal-checked.
 
-**Recently-closed dedup rule (applies to `New / from window`):** before adding a `- [ ]` bullet to today's `New / from window` subsection, check whether the same actionable item was completed in any of the last **7 daily notes**. This catches the case where the underlying state (an unanswered email, an open Outlook flag, a stale Jira watcher) still looks "open" to Outlook but the user actually closed the loop offline and marked the vault `[x]` — without this check the briefing keeps re-spawning the same item with louder emojis (see [[feedback_briefing_stale_action_dedup]]).
+**Recently-closed dedup rule (applies to `New / from window`):** before adding a `- [ ]` bullet to today's `New / from window` subsection, check whether the same actionable item was completed in any of the last **7 daily notes**. This catches the case where the underlying state (an unanswered email, an open Outlook flag, a stale Jira watcher) still looks "open" to Outlook but the user actually closed the loop offline and marked the vault `[x]` — without this check the briefing keeps re-spawning the same item with louder emojis.
 
 1. `Glob("{{vault_root}}/📅/**/[0-9][0-9][0-9][0-9]-[0-9][0-9]-D[0-9][0-9].md")`, filter to the **7 most recent dates strictly before today**.
 2. For each, `Read` the file and collect every `- [x]` line under `### ✅ Open Action Items` (both subsections).
@@ -194,7 +194,7 @@ Use [REPORT_TEMPLATE.md](REPORT_TEMPLATE.md). Lead with the executive summary (3
 
 **Action-item classifier (applies to BOTH `Carrying over` and `New / from window`):** before rendering ANY `- [ ]` bullet in this section, re-apply the verb test and addressed-to-user test from § 3a. The Open Action Items section is for things the user must *do* — not for state they should *know*. If the bullet is informational (status broadcast, OOO acknowledgment, FYI), move it to the Notes & Follow-ups section as a plain bullet (no checkbox).
 
-Concrete patterns to catch (these have all leaked through before):
+Concrete patterns to catch:
 
 - **"Reach out to [[@Person]] backups — OOO through M/DD"** — the user only reaches out *if* they need that person. Pure FYI. Render in Notes & Follow-ups as `[[@Person]] OOO through {{date}}; backups: [[@Backup1]], [[@Backup2]]`.
 - **"Read [meeting notes / newsletter / addendum]"** — only an action if a specific decision is pending or a question is directed at the user. Otherwise FYI.
@@ -247,7 +247,7 @@ If none of the above are true, **fresh signal is absent**. Do not stretch — th
 
 **Detect missing bases on every run:** `Glob` the three `.base` files at `📅/`. If any are missing, follow [PROMPTS-AND-EDGE-CASES.md](PROMPTS-AND-EDGE-CASES.md#missing-dashboard-bases) (ask, then create via `obsidian-bases`). `TODO.md` is user-managed — warn only.
 
-**⛔ Pre-save section checklist (run BEFORE writing the file).** The chart and team-link sections have silently vanished from real runs before (4 consecutive June 2026 notes lost the Mermaid chart; see [[feedback_daily_note_mandatory_sections]]). Before calling `Write`, confirm the assembled report body contains ALL of these — if any is missing, add it (render a minimal/placeholder version rather than skipping):
+**⛔ Pre-save section checklist (run BEFORE writing the file).** The chart and team-link sections are easy to drop without noticing. Before calling `Write`, confirm the assembled report body contains ALL of these — if any is missing, add it (render a minimal/placeholder version rather than skipping):
 
 1. `#### Day at a glance` with a ` ```mermaid ` `gantt` block.
 2. `#### Email triage at a glance` with a ` ```mermaid ` `pie` block.

@@ -25,7 +25,7 @@ Read-only scan of open issues in a Jira project to surface likely duplicates. Ou
 ## Input
 
 - **Project key** — resolved from memory (`reference_jira_default_project.md` → `**Default Jira project key:**`). If that memory entry is missing, prompt via `AskUserQuestion` for the key and save the answer back to that file before proceeding. Accept a per-invocation override if the user provides one (`/issue-dup-find ABC` or "find duplicates in PROJ") — the override always wins.
-- **Output destination** — chat by default. If the user specifies a file path (e.g. `C:\temp\dups.md`), also write the report there.
+- **Output destination** — chat by default. If the user specifies a file path (e.g. `./dups.md`), also write the report there.
 
 If the user message is ambiguous, confirm the project key and output destination once before proceeding.
 
@@ -49,7 +49,7 @@ Paginate `jira_search` until exhausted. Use `max_results: 100` per call and incr
 
 For each issue capture: `key`, `summary`, `description` (first 1500 chars), `issuetype`, `status`, `components`, `labels`, `priority`, `created`, `reporter`, and any existing `duplicates` / `is duplicated by` issuelinks.
 
-**Create a per-run scratch folder** at `C:\temp\issue-dup-find-{PROJECT}-{YYYYMMDD-HHMM}\` and use it for all intermediate state. Tell the user the path once. Persist the harvested table to `issues.json` inside that folder as you fetch — protects the work if a later phase fails so you can resume without re-fetching.
+**Create a per-run scratch folder** at `<temp>/issue-dup-find-{PROJECT}-{YYYYMMDD-HHMM}/` (where `<temp>` is the system temp directory) and use it for all intermediate state. Tell the user the path once. Persist the harvested table to `issues.json` inside that folder as you fetch — protects the work if a later phase fails so you can resume without re-fetching.
 
 If issues already have an existing `is duplicated by` / `duplicates` link, note them and **exclude** those pairs from the candidate set (they're already known).
 
@@ -124,7 +124,7 @@ If they didn't specify, ask once via `AskUserQuestion` whether to save (offer "N
 
 ### Phase 6 — Cleanup
 
-After the report is delivered (and any user-requested file write is confirmed complete), remove the scratch folder `C:\temp\issue-dup-find-{PROJECT}-{YYYYMMDD-HHMM}\` and everything in it via `Bash: rm -rf`. Confirm cleanup with one line: *"Scratch folder removed."*
+After the report is delivered (and any user-requested file write is confirmed complete), remove the scratch folder `<temp>/issue-dup-find-{PROJECT}-{YYYYMMDD-HHMM}/` and everything in it via `Bash: rm -rf`. Confirm cleanup with one line: *"Scratch folder removed."*
 
 **Skip cleanup** if the run aborted with an error — leave the scratch folder intact so the user can inspect partial state or resume. Surface the path explicitly when an error occurs: *"Partial state retained at {path} for inspection."*
 

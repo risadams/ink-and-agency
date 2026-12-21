@@ -102,7 +102,7 @@ Key constraints:
 - **Append-only on `_snapshots.jsonl`.** Never overwrite or compact.
 - **Never overwrite an existing canvas or markdown summary silently.** Always confirm via prompt.
 - **`JIRA:KEY` for issue references** (Obsidian Jira plugin convention) — not wikilinks.
-- **`customfield_10106` for Story Points** — the user's confirmed Jira field ID. Configurable via memory if it changes.
+- **Story Points field** — `{{story_points_field}}`, asked once and recorded, because the field ID differs between Jira instances.
 
 See [SKILL.md](SKILL.md) for the full workflow contract and [REFERENCE.md](REFERENCE.md) for the canvas layout spec, JSONL schema, and `_team-rules.md` schema.
 
