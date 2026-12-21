@@ -129,7 +129,7 @@ What this skill will NOT do, or what to avoid:
 
 **Frontier mechanics:** a ticket is *unblocked* when every ticket blocking it is closed; the *frontier* is the open, unblocked, unclaimed children — the edge of the known. Blocking uses the tracker's native dependency relationship so the frontier renders visually. The **fog-or-ticket test**: can you state the question precisely *now* (ticket it, even if blocked) or not yet (leave it in the fog)? — *not* whether you can answer it.
 
-**Tracker-specific operations** (how the map, blocking, and frontier queries physically live) come from the provided tracker doc's "Wayfinding operations" section; absent a tracker, it defaults to local-markdown.
+**Tracker-specific operations** (how the map, blocking, and frontier queries physically live) come from the repo's own tracker doc (its "Wayfinding operations" section) when there is one; absent a tracker, it defaults to the local-markdown tracker in [TRACKER-LOCAL-MARKDOWN.md](TRACKER-LOCAL-MARKDOWN.md).
 
 ## FAQ
 
@@ -164,3 +164,4 @@ A: Rule it out of scope: close the ticket and leave one line in Out of scope. It
 ## Files
 
 - **[SKILL.md](SKILL.md)** — Skill entry point (charting and working the map, ticket types, fog of war)
+- **[TRACKER-LOCAL-MARKDOWN.md](TRACKER-LOCAL-MARKDOWN.md)** — the default tracker: map and tickets as markdown files, with a frontier query
